@@ -150,4 +150,4 @@ def run_command(args: argparse.Namespace):
                 require_enabled(result["market"])
             else:
                 result = rosters.resolve(conn, args.market, args.portfolio, args.delivery_date, args.cutoff)
-    return result
+    print(json.dumps(result, ensure_ascii=False, default=str))

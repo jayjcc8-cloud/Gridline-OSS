@@ -1,0 +1,47 @@
+.source-bank > .workspace-head { flex-direction:row; align-items:center; margin-bottom:12px }
+.source-bank .source-intro { color:var(--muted); margin:9px 0 18px; font-size:14px }
+.settlement-section { margin:0 0 var(--section-gap); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
+.settlement-section > summary { cursor:pointer; padding:10px var(--inset); color:var(--primary); font-weight:600; }
+.settlement-section[open] > summary { margin-bottom:14px; border-bottom:1px solid var(--line); }
+.settlement-section[open] { padding:0 var(--inset) 12px; }
+.settlement-section[open] > summary { margin-inline:calc(-1 * var(--inset)); }
+.source-bank-form { padding:12px var(--inset) }
+.source-api label { display:grid; gap:4px; font-size:13px; color:var(--muted); min-width:0 }
+.source-bank-fields input[type=text] { max-width:16em }
+.source-api { margin:12px 0; color:var(--primary); font-size:var(--type-body) }
+.source-api label { margin-top:8px }
+.source-api>div { display:flex; gap:8px; max-width:100% }
+.source-api input { flex:1; min-width:0; font-family:ui-monospace,monospace; font-size:12px }
+.source-version { background:var(--panel); padding:8px var(--inset); display:flex; align-items:baseline; gap:6px 10px; flex-wrap:wrap; font-size:var(--type-label) }
+.source-version code,.source-version p { overflow-wrap:anywhere }
+.source-version details { max-width:100% }
+.source-bank-columns { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) }
+.source-ledger { overflow:auto; max-height:545px }
+.source-ledger th { position:sticky; top:0 }
+.source-ledger td:nth-child(2),.source-ledger th:nth-child(2) { text-align:left }
+.source-ledger td:first-child,.source-ledger td:last-child { white-space:nowrap }
+.source-ledger td { font-size:var(--type-body) }
+.source-select { border:0; padding:3px 0; background:transparent; color:var(--primary); text-align:left; line-height:1.35 }
+.source-select small { display:block; font-size:var(--type-compact); color:var(--muted) }
+.source-hourly { padding:12px var(--inset); min-width:0; background:var(--subtle); border-left:1px solid var(--line) }
+.source-hourly h3 { font-size:16px; overflow-wrap:anywhere }
+.source-hourly p { margin:4px 0; color:var(--muted); font-size:var(--type-body) }
+.source-intervals { margin-top:12px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line) }
+.source-intervals>div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:3px; padding:7px; background:var(--surface); font-size:var(--type-label) }
+.source-intervals a { color:var(--primary); text-underline-offset:3px }
+.source-intervals b { overflow-wrap:anywhere }
+.source-bank-result .pagination { padding:8px 14px; margin:0 }
+@media(max-width:800px) { .source-bank-columns { grid-template-columns:1fr } .source-hourly { border-left:0; border-top:1px solid var(--line) } .source-ledger { max-height:320px } }
+@media(max-width:420px) { .source-bank-fields>label { width:100% } .source-intervals { grid-template-columns:repeat(2,minmax(0,1fr)) } .source-ledger table { min-width:340px } }
+
+.library-coverage {margin:16px 0;overflow:hidden}
+.library-coverage dl {display:flex;flex-wrap:wrap;gap:16px 40px;margin:16px}
+.library-coverage dt,.library-coverage small {font-size:13px;color:var(--secondary)}
+.library-coverage dd {margin:4px 0 0;color:var(--strong);font-size:var(--type-metric);font-weight:650;font-variant-numeric:tabular-nums}
+.library-coverage p {margin:0 16px 12px;color:var(--secondary);font-size:var(--type-body)}
+.library-pick,.library-categories {display:flex;align-items:center;flex-wrap:wrap;gap:var(--filter-gap);padding:8px var(--inset)}
+.library-pick label {display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px}
+.library-pick select {max-width:100%}
+.library-categories {padding-bottom:14px}
+.library-categories button {background:var(--surface);color:var(--primary);border:1px solid var(--faint);border-radius:4px;padding:6px 10px}
+.library-categories button[aria-pressed=true] {background:var(--primary);border-color:var(--primary);color:white}

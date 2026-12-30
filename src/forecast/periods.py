@@ -358,6 +358,7 @@ def read(dsn, period_id):
             row[3]["coverage_gaps"] = _coverage_gaps(row[2], row[3], evidence)
     if not row:
         raise LookupError("该期间预测版本不存在")
+    require_enabled(row[2]["market"])
     return _response(row)
 
 
@@ -399,6 +400,8 @@ def _read_day(dsn, period_id, delivery_date, *, recent=False, include_context=Fa
         header, item, model, group, changes = record
         if recent or include_context:
             _require_multi_day(header)
+        else:
+            require_enabled(header["market"])
         if item is None:
             raise LookupError("所选交付日不在该预测期间内")
         if include_context:

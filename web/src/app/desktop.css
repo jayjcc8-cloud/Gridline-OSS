@@ -1,0 +1,22 @@
+.desktop-home,.desktop-panel { width:min(580px,94vw); padding:clamp(20px,4vw,36px); border:1px solid var(--line); border-radius:14px; background:white; color:var(--ink); box-shadow:0 14px 52px #15393412 }
+main.desktop-home { margin:12vh auto 0; min-height:0 }
+.desktop-panel { margin:auto; max-height:92vh; overflow:auto }
+.desktop-panel::backdrop { background:#0c242e55 }
+.desktop-brand,.desktop-panel footer { display:flex; align-items:center; gap:10px }
+.desktop-brand { font-size:18px; font-weight:650 }
+.desktop-brand .btn,.desktop-panel footer .btn { margin-left:auto; white-space:nowrap }
+.desktop-home h1 { font-size:24px; margin:36px 0 12px }
+.desktop-panel h3 { margin:20px 0 4px; font-size:15px }
+.desktop-home p,.desktop-panel p,.desktop-panel footer { color:var(--muted); line-height:1.75; margin:8px 0 16px; font-size:14px }
+.desktop-panel footer,.desktop-panel form { border-top:1px solid var(--line); margin:22px 0 0 }
+.desktop-panel footer { padding-top:16px; font-size:12px }
+.desktop-markets { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0 32px }
+.desktop-markets button { flex:1; min-width:120px; border:1px solid var(--edge); border-radius:8px; background:white; padding:18px 14px; text-align:left; font-weight:600; font-size:16px; cursor:pointer; color:var(--ink) }
+.desktop-markets span { float:right; color:var(--primary) }
+.desktop-markets button:is(:hover,:focus-visible) { background:var(--wash); border-color:var(--primary) }
+.desktop-panel fieldset { margin:0; padding:0; border:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.desktop-panel label { display:grid; gap:4px; font-size:13px }
+.desktop-panel label:first-child { grid-column:1/-1 }
+.desktop-panel :is(input,select) { width:100%; min-width:0; height:34px }
+.desktop-panel .notice.error,.desktop-home .notice.error { color:#a22f27 }
+.desktop-trigger { flex-shrink:0 }

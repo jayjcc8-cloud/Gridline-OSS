@@ -11,35 +11,9 @@ from zoneinfo import ZoneInfo
 
 from . import PROJECT_NAME, daily_receipt as receipt
 from .daily_archive import PERIOD_ID, DeliveryError, valid_pilot_db
-from .runtime import READ_ONLY
 
 
 _RETAIL = "海南零售"
-
-# Discovery and the execution guard use the same allowlist. Classify parsed actions, never raw flags.
-READS = (
-    "skill", "doctor", "context", "monitor", "upstream", "quality", "actuals", "positions", "rosters", "audit",
-    "compare-cutoff", "forecast-list", "forecast-show", "forecast-inputs", "roster-show", "period-day",
-    "forecast day-ahead", "forecast multi-day", "forecast compare", "daily plan", "daily status",
-    "roster-preview", "adoption preview", "report", "report status", "report replay", "review",
-)
-WRITES = (
-    "roster-confirm", "roster-resolve", "position-register", "forecast-generate", "period-adjust",
-    "daily run", "daily snapshot", "daily pilot", "adoption confirm", "report draft", "report confirm",
-    "report preview", "report render",
-)
-
-
-def read_only_blocked():
-    return 2, dict(status="blocked", errors=["read_only_violation"])
-
-
-def _command(args):
-    if args.group == "report":
-        return f"report {args.copy_action}" if args.copy_action else "report"
-    if args.group in ("daily", "forecast", "adoption"):
-        return f"{args.group} {args.action}"
-    return args.group
 
 
 class UsageError(ValueError):
@@ -47,10 +21,6 @@ class UsageError(ValueError):
 
 
 class Parser(argparse.ArgumentParser):
-    def __init__(self, *args, **kwargs):
-        kwargs["allow_abbrev"] = False
-        super().__init__(*args, **kwargs)
-
     def error(self, message):
         # argparse messages contain the original value, sometimes even an entire connection string.
         raise UsageError("invalid_arguments")
@@ -86,23 +56,22 @@ def _timestamp(value):
 def parser():
     from .runtime import windows_install
     stop = " · stop" if windows_install() else ""
-    root = Parser(prog="gridline", usage="gridline [--json] [--read-only] 命令 [参数]",
+    root = Parser(prog="gridline", usage="gridline 命令 [参数]", allow_abbrev=False,
                   description=f"{PROJECT_NAME} · 电力交易预测与复核。forecast、按版本查询日报和 review 只读，daily run 按原定时计划运行。",
                   formatter_class=argparse.RawDescriptionHelpFormatter,
                   epilog=(
-                      "Agent   skill · --json --help · --read-only doctor\n"
+                      f"界面    web [--read-only] [--no-open] · 打开本机工作台\n"
                       f"环境    init [--market guangdong|hainan|all] · doctor · select-market · migrate · --version{stop}\n"
                       "资料    load · sync · status · schedule · backup · compare-cutoff\n"
                       "实绩    monitor --market 市场 [--view user --user-code 编码 --profile]\n"
                       "版本    forecast-list · forecast-show · forecast-inputs · roster-show · verify 目录\n"
                       "写入    forecast-generate · roster-resolve\n"
                       "研究    research replay 开始日 结束日 · research validate 留样路径\n\n"
-                      "用 gridline 命令 --help 查看参数。gridline --json --help 列出机器可用命令。\n"
-                      "前置 --read-only 返回 JSON，仅允许查询和只读预览，不启动数据库。"))
+                      "用 gridline 命令 --help 查看参数。"))
     groups = root.add_subparsers(dest="group", required=True, metavar="命令", title="业务命令")
     for name, help_text in (("period-day", "核对多日预测中指定日期的逐户曲线和衍生版本"),
                             ("period-adjust", "按指定父版本另存单户 24 段调整，保留原预测")):
-        cmd = groups.add_parser(name, help=help_text, description=help_text)
+        cmd = groups.add_parser(name, allow_abbrev=False, help=help_text, description=help_text)
         cmd.set_defaults(operation=True)
         cmd.add_argument("--period-id", required=True, action=Once, help="冻结预测 PF_…")
         cmd.add_argument("--date", required=True, action=Once, type=_date, help="交割日")
@@ -121,7 +90,7 @@ def parser():
         ("roster-confirm", "核对预览和原件后写入名单批次"),
         ("position-register", "按 JSON 文件及预期版本登记 24 段净持仓"),
     ):
-        cmd = groups.add_parser(name, help=help_text, description=help_text)
+        cmd = groups.add_parser(name, allow_abbrev=False, help=help_text, description=help_text)
         cmd.set_defaults(operation=True)
         cmd.add_argument("--market", required=True, action=Once, choices=["hainan", "guangdong"])
         if name == "context":
@@ -141,7 +110,7 @@ def parser():
             cmd.add_argument("--file", required=True, action=Once, type=Path)
             if name == "roster-confirm":
                 cmd.add_argument("--preview-file", required=True, action=Once, type=Path)
-    forecast = groups.add_parser("forecast", help="只读日前、多日试算和同截止算法对比")
+    forecast = groups.add_parser("forecast", allow_abbrev=False, help="只读日前、多日试算和同截止算法对比")
     forecast.add_argument("action", choices=["day-ahead", "multi-day", "compare"])
     forecast.add_argument("--market", required=True, action=Once, choices=["hainan", "guangdong"])
     forecast.add_argument("--portfolio", action=Once, help="海南默认海南零售，广东须指定业务盘")
@@ -154,27 +123,25 @@ def parser():
     evidence = forecast.add_mutually_exclusive_group()
     evidence.add_argument("--candidate-id", action=Once, help="核对同截止的原始日前候选 FC_…")
     evidence.add_argument("--period-id", action=Once, help="核对同区间、同截止的原始多日版本 PF_…")
-    adopt = groups.add_parser("adoption", help="海南次日试算与采用，写入前由本机用户确认")
+    adopt = groups.add_parser("adoption", allow_abbrev=False, help="海南次日试算与采用，写入前由本机用户确认")
     adopt.add_argument("action", choices=["preview", "confirm"])
     adopt.add_argument("--preview-file", type=Path, action=Once, help="confirm 必填，原始预览 JSON 回执")
     for name, description in (("report", "按版本查日报，或按归档管理文案及出图"), ("review", "用指定结算修订复盘指定版本")):
-        sheet = groups.add_parser(name, help=description)
+        sheet = groups.add_parser(name, allow_abbrev=False, help=description)
         if name == "report":
-            sheet.add_argument("copy_action", nargs="?", choices=["draft", "status", "preview", "confirm", "render", "replay"],
-                               help="replay 只读复算已登记的海南历史复盘，其他动作查询、审稿或出图")
+            sheet.add_argument("copy_action", nargs="?", choices=["draft", "status", "preview", "confirm", "render"])
             sheet.add_argument("archive", nargs="?", help="归档目录名。draft 和 confirm 从标准输入读取 JSON")
             sheet.add_argument("--market", choices=["guangdong", "hainan"], action=Once, help="日报市场")
             sheet.add_argument("--kind", choices=["forecast", "review"], action=Once)
             sheet.add_argument("--date", type=_date, action=Once)
             sheet.add_argument("--portfolio", action=Once)
-            sheet.add_argument("--expected", action=Once, help="海南单日复盘 preview 和 render 须填写当前 sheet.expected")
         source = sheet.add_mutually_exclusive_group(required=name == "review")
         for kind in ("candidate", "adoption", "algorithm"):
             source.add_argument(f"--{kind}-id", action=Once)
         if name == "review":
             sheet.add_argument("--revision", type=_positive, action=Once, help="候选和采用复盘必填，算法使用原留样评分")
         sheet.set_defaults(action=name)
-    cli = groups.add_parser("daily", help="海南零售日清、计划、归档与隔离试跑",
+    cli = groups.add_parser("daily", allow_abbrev=False, help="海南零售日清、计划、归档与隔离试跑",
                  description="plan 只读预检，status 只读核对定时归档。run 先接收并核验云端数据，"
                              "再生成或复用海南零售七日归档。非当前交割日仅复验本机。snapshot 从本机主库只读提取，只新建隔离库。"
                              "pilot 须指定已有隔离库和交割日，在本机保存多日试算及六项交付包。"
@@ -494,14 +461,6 @@ def _read(args, now):
     return result
 
 
-def _preview_file(path, command):
-    record = json.loads(path.read_bytes())
-    if (isinstance(record, dict) and record.get("schema_version") == 1 and record.get("command") == command
-            and record.get("status") == "ok" and record.get("errors") == [] and "data" in record):
-        return record["data"]
-    return record
-
-
 def _operation(args, now):
     from pydantic import TypeAdapter
     from .local_db import local_connection
@@ -539,7 +498,7 @@ def _operation(args, now):
     if action in ("roster-preview", "roster-confirm"):
         expected = None
         if action == "roster-confirm":
-            preview = _preview_file(args.preview_file, "roster-preview")
+            preview = json.loads(args.preview_file.read_bytes())
             if (not isinstance(preview, dict) or preview.get("status") != "preview"
                     or not re.fullmatch("[a-f0-9]{64}", str(preview.get("token")))):
                 raise UsageError("invalid_roster_preview")
@@ -572,9 +531,12 @@ def _run_operation(args, now):
         try:
             check_write_paths(ROOT)
         except RuntimeError:
-            return 2, dict(status="blocked", errors=["write_disabled"])
+            print(json.dumps(dict(status="blocked", errors=["write_disabled"])))
+            return 2
     try:
-        return 0, _operation(args, now)
+        data = _operation(args, now)
+        print(json.dumps(data, ensure_ascii=False, default=str, allow_nan=False))
+        return 0
     except UsageError:
         raise
     except PreviewChanged:
@@ -592,31 +554,19 @@ def _run_operation(args, now):
     except psycopg.OperationalError:
         if writing:
             # A lost connection during commit does not prove the write rolled back.
-            return 1, dict(status="failed", errors=["write_outcome_unknown"])
+            print(json.dumps(dict(status="failed", errors=["write_outcome_unknown"])))
+            return 1
         error = "database_unavailable"
     except Exception:
-        return 1, dict(status="failed", errors=["operation_failed"])
-    return 2, dict(status="blocked", errors=[error])
+        print(json.dumps(dict(status="failed", errors=["operation_failed"])))
+        return 1
+    print(json.dumps(dict(status="blocked", errors=[error])))
+    return 2
 
 
 def _board_command(args):
     from .forecast import board_reports, report_notes
 
-    if args.copy_action == "replay":
-        from .forecast import hainan_replay
-        try:
-            sheet = hainan_replay.replay(args.date, args.portfolio)
-        except hainan_replay.ReplayMismatch as exc:
-            return dict(status="blocked", errors=[str(exc)])
-        except ModuleNotFoundError:
-            return dict(status="blocked", errors=["replay_model_unavailable"])
-        return dict(status="ok", basis="historical_replay", declaration_verified=False, sheet=sheet)
-    if args.copy_action in ("preview", "render"):
-        from . import daily_png
-        try:
-            return daily_png.board_review(args.date, args.portfolio, args.expected, preview=args.copy_action == "preview")
-        except report_notes.NoteChanged:
-            return dict(status="blocked", errors=["refresh_board_sheet"])
     if args.copy_action == "status":
         sheet = board_reports.read(args.market, args.kind, args.date, args.portfolio)
     else:
@@ -640,7 +590,7 @@ def _delivery_command(args):
             if args.action == "preview":
                 result = adoption.preview(dsn)
             else:
-                result = adoption.confirm(dsn, _preview_file(args.preview_file, "adoption"))
+                result = adoption.confirm(dsn, json.loads(args.preview_file.read_text(encoding="utf-8")))
         elif args.market:
             result = _board_command(args)
         else:
@@ -651,22 +601,23 @@ def _delivery_command(args):
         result = dict(status="blocked", errors=["check_archive_or_input"])
     except Exception:
         result = dict(status="failed", errors=["local_operation_failed"])
-    code = {"failed": 1, "blocked": 2, "incomplete": 2, "cancelled": 2}.get(result["status"], 0)
-    return code, dict(schema_version=1, command=args.group, **result)
+    print(json.dumps(dict(schema_version=1, command=args.group, **result), ensure_ascii=False, allow_nan=False))
+    if result["status"] == "failed":
+        return 1
+    return 2 if result["status"] in ("blocked", "incomplete", "cancelled") else 0
 
 
-def execute(argv=None, *, now=None):
+def main(argv=None, *, now=None):
     try:
         args = parser().parse_args(argv)
-        if READ_ONLY.get() and _command(args) not in READS:
-            return read_only_blocked()
         from .markets.registry import ENABLED_MARKETS
         market = getattr(args, "market", None)
         if args.group == "adoption" or (args.group == "report" and args.archive):
             market = "hainan"
         if market and market not in ENABLED_MARKETS:
-            return 2, dict(schema_version=1, command=args.group, market=market, status="blocked",
-                           days=[], errors=["market_disabled"])
+            print(json.dumps(dict(schema_version=1, command=args.group, market=market, status="blocked",
+                                  days=[], errors=["market_disabled"])))
+            return 2
         now = now or datetime.now(ZoneInfo("Asia/Shanghai"))
         if args.group == "adoption":
             if (args.action == "confirm") != bool(args.preview_file):
@@ -675,14 +626,8 @@ def execute(argv=None, *, now=None):
         if args.group == "report":
             by_id = any((args.candidate_id, args.adoption_id, args.algorithm_id))
             board = (args.market, args.kind, args.date, args.portfolio)
-            single = any(value is not None for value in board)
-            image = single and args.copy_action in ("preview", "render")
-            if (image and not re.fullmatch("[0-9a-f]{64}", args.expected or "")) or (not image and args.expected is not None):
-                raise UsageError("invalid_board_expected")
-            if (image or args.copy_action == "replay") and (args.market, args.kind) != ("hainan", "review"):
-                raise UsageError("invalid_board_arguments")
-            if single:
-                if not all(board) or by_id or args.archive or not args.copy_action:
+            if any(value is not None for value in board):
+                if not all(board) or by_id or args.archive or args.copy_action not in ("status", "draft", "confirm"):
                     raise UsageError("invalid_board_arguments")
                 return _delivery_command(args)
             if bool(args.copy_action) != bool(args.archive) or by_id == bool(args.copy_action):
@@ -697,25 +642,17 @@ def execute(argv=None, *, now=None):
             _validate_read(args, now)
     except (UsageError, OverflowError) as exc:
         error = str(exc) if isinstance(exc, UsageError) else "invalid_period"
-        return 64, dict(schema_version=1, command=None, market=None, portfolio=None, checked_at=None, pilot_db=None,
-                        status="invalid_arguments", days=[], errors=[error])
+        print(json.dumps(dict(schema_version=1, command=None, market=None, portfolio=None, checked_at=None, pilot_db=None,
+                              status="invalid_arguments", days=[], errors=[error])))
+        return 64
     if args.group == "daily":
         report = _snapshot(args) if args.action == "snapshot" else _daily(args, now)
     else:
         report = _read(args, now)
+    print(json.dumps(report, ensure_ascii=False, allow_nan=False))
     if args.action == "snapshot":
-        return (0 if report["status"] == "created" else 1), report
-    return receipt.EXIT[report["status"]], report
-
-
-def main(argv=None, *, now=None):
-    code, report = execute(argv, now=now)
-    try:
-        print(json.dumps(report, ensure_ascii=False, default=str, allow_nan=False))
-    except (TypeError, ValueError):
-        print(json.dumps(dict(status="blocked", errors=["invalid_operation_input"])))
-        return 2
-    return code
+        return 0 if report["status"] == "created" else 1
+    return receipt.EXIT[report["status"]]
 
 
 if __name__ == "__main__":

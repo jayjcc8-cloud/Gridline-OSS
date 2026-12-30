@@ -1,0 +1,138 @@
+.actuals-table .ops-scroll {
+  max-height: min(70vh, 760px);
+}
+
+.actuals-table .ops-scroll table {
+  width: auto;
+  min-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.actuals-table .ops-scroll :is(th, td) {
+  min-width: 5.5em;
+  padding: var(--cell-padding);
+}
+
+.actuals-table .ops-scroll thead th {
+  background: var(--panel);
+  color: var(--secondary);
+}
+
+.actuals-table .ops-scroll thead th:not(:first-child) {
+  vertical-align: bottom;
+}
+
+.actuals-table .ops-scroll thead th span {
+  display: block;
+}
+
+.actuals-table .ops-scroll thead th small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size:var(--type-compact);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.actuals-table .ops-scroll thead th[data-incomplete="true"] small {
+  color: var(--amber);
+}
+
+.actuals-table .ops-scroll thead th:first-child {
+  z-index: 3;
+  min-width: 5em;
+  text-align: left;
+  box-shadow: 1px 0 0 var(--rule);
+}
+
+.actuals-table .ops-scroll tbody th {
+  position: sticky;
+  top: auto;
+  left: 0;
+  z-index: 1;
+  min-width: 5em;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--rule);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+}
+
+.actuals-table .ops-scroll tbody tr:hover :is(th, td) {
+  background: var(--wash);
+}
+
+.actuals-table .ops-scroll td[data-missing="true"] {
+  color: var(--muted);
+}
+
+.actuals-table .ops-scroll tfoot :is(th, td) {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  border-top: 2px solid var(--rule);
+  background: var(--subtle);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.actuals-table .ops-scroll tfoot th {
+  left: 0;
+  z-index: 2;
+  min-width: 5em;
+  box-shadow: 1px 0 0 var(--rule);
+  text-align: left;
+}
+
+.actuals-feedback {
+  margin: 0 var(--inset) 10px;
+  padding: 8px 12px;
+}
+
+.actuals-window-error {
+  margin: 0 var(--inset) 10px;
+  padding: 8px 12px;
+}
+
+.actuals-copy-fallback {
+  padding: 0 var(--inset) 12px;
+}
+
+.actuals-copy-fallback .ops-alert {
+  margin-bottom: 8px;
+}
+
+.actuals-copy-fallback textarea {
+  min-height: 180px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+/* Keep a full day in view on desktop while retaining the two-line date headers. */
+@media screen and (min-width: 1000px) {
+  .actuals-table .ops-scroll { max-height: 76vh; }
+  .actuals-table .ops-scroll :is(th, td) { padding-inline: 6px; }
+  .actuals-table .ops-scroll tbody :is(th, td) {
+    padding-block: 2px;
+    line-height: 20px;
+  }
+}
+
+@media (max-width: 780px) {
+  .actuals-tools .archive-date {
+    order: 1;
+    width: 100%;
+  }
+
+  .actuals-table .ops-scroll :is(th, td) {
+    padding: 6px 8px;
+  }
+
+  .actuals-table .ops-scroll thead th:first-child,
+  .actuals-table .ops-scroll tbody th,
+  .actuals-table .ops-scroll tfoot th {
+    min-width: 4.5em;
+  }
+}

@@ -12,22 +12,18 @@ from psycopg import sql
 from psycopg.rows import dict_row, tuple_row
 
 from . import primary
-from .runtime import READ_ONLY, ROOT, check_write_paths, runtime, windows_install
+from .runtime import ROOT, check_write_paths, runtime, windows_install
 
 PASSWORD_FILE = ROOT / ".local/db-password"
 
 
 def local_connection(*, autostart=True) -> str:
-    if windows_install() and autostart and not READ_ONLY.get():
+    if windows_install() and autostart:
         from . import windows_db
         windows_db.resume()
     if primary.local_business():
-        dsn = make_conninfo(development_connection(), dbname="gridline_business", application_name="gridline-local")
-    else:
-        dsn = primary.connection() if primary.CONFIG else development_connection()
-    if READ_ONLY.get():
-        return make_conninfo(dsn, options="-c default_transaction_read_only=on")
-    return dsn
+        return make_conninfo(development_connection(), dbname="gridline_business", application_name="gridline-local")
+    return primary.connection() if primary.CONFIG else development_connection()
 
 
 def development_connection() -> str:

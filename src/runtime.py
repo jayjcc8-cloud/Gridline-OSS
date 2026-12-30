@@ -1,7 +1,6 @@
 """Bind local resources to this source checkout."""
 
 from contextlib import contextmanager
-from contextvars import ContextVar
 from dataclasses import dataclass
 import json
 from tempfile import NamedTemporaryFile
@@ -11,7 +10,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-READ_ONLY = ContextVar("gridline_read_only", default=False)
 
 
 def windows_install():

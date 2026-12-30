@@ -1,0 +1,20 @@
+.report-notice-panel { margin: 8px 0 12px; min-width: 0; }
+.report-notices { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.report-notice {
+  padding: 6px 10px 6px 11px; border-left: 3px solid var(--primary); border-radius: 1px 3px 3px 1px;
+  background: var(--wash); color: var(--secondary); font-size: 13px; line-height: 1.5;
+  overflow-wrap: anywhere; white-space: normal; break-inside: avoid;
+}
+.report-notice[data-tone="caution"] { border-left-color: #b57920; background: #fff6e5; color: #71440a; }
+.report-notice-details { margin: 4px 0; padding: 0; max-width: 100%; }
+.report-notice-details > summary { cursor: pointer; width: fit-content; color: var(--secondary); font-size: 12px; }
+.report-notice-details > .report-notices { margin-top: 5px; }
+.sheet-banner > .report-notice-panel { margin: 8px 0 0; }
+.daily-sheet .report-notice { font-size: 12px; }
+@media (max-width: 520px) {
+  .report-notices { gap: 3px; }
+  .report-notice { font-size: 12px; padding: 5px 8px 5px 9px; }
+}
+@media print {
+  .report-notice-panel, .report-notices { break-inside: avoid; }
+}

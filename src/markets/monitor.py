@@ -210,14 +210,12 @@ def get_meters(dsn, selected_date=None, revision=None, *, market, flag="flagged"
 
 
 def get_day(dsn, selected_date=None, revision=None, *, market="guangdong", hour=None, include_unflagged=False,
-            offset=0, limit=None, actuals_at=None, summary_only=False):
+            offset=0, limit=None, actuals_at=None):
     store = market_store(market)
     with store._read(dsn) as conn:
         context, _, dates, read_days, batches = _usage_context(store, conn, market, selected_date, revision, actuals_at)
-        key = ("monitor_day", market, context["date"], context["revision"], dates, hour, include_unflagged, batches,
-               summary_only)
-        detail = projection(conn, key, lambda: _day_detail(store, conn, context, dates, hour, include_unflagged,
-                                                          read_days, summary_only))
+        key = ("monitor_day", market, context["date"], context["revision"], dates, hour, include_unflagged, batches)
+        detail = projection(conn, key, lambda: _day_detail(store, conn, context, dates, hour, include_unflagged, read_days))
         # Sort once across the full population. Page and resolve names within the same revision.
         if hour is not None and limit is not None:
             ordered = detail["users"]
@@ -229,25 +227,19 @@ def get_day(dsn, selected_date=None, revision=None, *, market="guangdong", hour=
     return {**context, **detail}
 
 
-def _day_detail(store, conn, context, dates, hour, include_unflagged, read_days, summary_only):
+def _day_detail(store, conn, context, dates, hour, include_unflagged, read_days):
     rows = (read_days(conn, context["date"], context["revision"]) if context.get("user_hourly_batch")
             else day_facts(store, conn, context["date"], context["revision"]))
     history = comparable_day_curves(store, conn, context["revision"], (r["user_code"] for r in rows),
                                     dates, REFERENCE_DAYS, read_days=read_days)
     users = []
-    anomalies = 0
-    counts = dict.fromkeys(("missing_hours", "daily_check", "invalid", "zero", "high", "low"), 0)
     for row in rows:
         code = row["user_code"]
         reading, curve = _reading(row)
         refs = history[code]
         assessment = _assessment(reading, curve, [exact_sum(c) for _, c in refs])
         if hour is None:
-            anomalies += bool(assessment["flags"])
-            for flag in assessment["flags"]:
-                counts[flag] += 1
-            if not summary_only:
-                users.append({"user_code": code, **assessment})
+            users.append({"user_code": code, **assessment})
         elif include_unflagged or assessment["flags"]:
             users.append({"user_code": code, "flags": assessment["flags"], "reference_count": len(refs),
                           **_hour_reading(curve, refs, hour)})
@@ -256,14 +248,15 @@ def _day_detail(store, conn, context, dates, hour, include_unflagged, read_days,
                                   descending_magnitude(u["difference_mwh"]), u["user_code"]))
         return {"hour": hour, "users": users}
     totals = settlement_day_totals(rows)
-    summary = {"current_users": totals["users"], "current_complete_users": totals["valid_users"],
-               "status": "complete" if totals["status"] == "observed" else totals["status"],
-               "observed_mwh": totals["observed_mwh"], "anomaly_users": anomalies, "flag_counts": counts}
-    result = {"hours": totals["hours"], "summary": summary}
-    if not summary_only:
-        users.sort(key=lambda u: (not u["flags"], descending_magnitude(u["difference_mwh"]), u["user_code"]))
-        result["users"] = users
-    return result
+    users.sort(key=lambda u: (not u["flags"], descending_magnitude(u["difference_mwh"]), u["user_code"]))
+    complete = sum(u["current_status"] == "complete" for u in users)
+    counts = {flag: sum(flag in u["flags"] for u in users)
+              for flag in ("missing_hours", "daily_check", "invalid", "zero", "high", "low")}
+    return {"hours": totals["hours"], "users": users,
+            "summary": {"current_users": len(users), "current_complete_users": complete,
+                        "status": "no_data" if not users else "complete" if complete == len(users) else "partial",
+                        "observed_mwh": totals["observed_mwh"], "anomaly_users": sum(bool(u["flags"]) for u in users),
+                        "flag_counts": counts}}
 
 
 def _window_start(day, length):

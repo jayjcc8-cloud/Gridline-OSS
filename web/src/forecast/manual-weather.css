@@ -1,0 +1,63 @@
+.work-dialog.manual-pick-dialog {width:min(1140px,calc(100vw - 24px));max-height:94dvh}
+.manual-pick-context {display:grid;grid-template-columns:minmax(94px,.65fr) 1fr 1.45fr 1.3fr;align-items:end;gap:10px}
+.manual-pick-columns {display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.62fr);align-items:start;gap:22px;border-top:1px solid var(--line);padding-top:15px}
+.manual-pick-columns > fieldset {align-content:start}
+.ref-inspector {min-width:0;border-left:1px solid var(--line);padding-left:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ref-inspector-head,.ref-facts-heading,.reference-plot-tools,.ref-hour {display:flex;gap:6px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ref-inspector-head h3,.ref-facts-heading h4,.reference-basket h4 {margin:0;font-size:16px}
+.ref-inspector-head small,.reference-basket h4 span {font-size:var(--type-label);font-weight:500;color:var(--muted)}
+.ref-inspector label {display:flex;align-items:center;gap:6px;font-size:var(--type-label);color:var(--muted)}
+.ref-inspector select {width:auto;min-height:30px;padding-block:3px;font-size:var(--type-body)}
+.reference-plot-tools {margin:10px 0 6px;font-size:var(--type-label);color:var(--muted)}
+.reference-switch {display:inline-flex;gap:2px;background:var(--panel);border-radius:5px;padding:3px}
+.reference-switch button {border:1px solid transparent;border-radius:3px;background:transparent;color:var(--muted);font:inherit;padding:4px 10px}
+.reference-switch button[aria-pressed=true] {background:var(--surface);border-color:var(--edge);color:var(--primary);font-weight:650}
+.reference-plan-tools,.reference-bounds {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.reference-plan-tools {margin:4px 0}
+.reference-bounds label {display:inline-flex;align-items:center;gap:6px}
+.reference-bounds label select {min-height:32px;width:auto}
+.reference-bounds small {color:var(--muted)}
+.ref-calendar-group {display:flex;gap:6px;margin-bottom:8px}
+.ref-calendar-group button {flex:1;padding:8px 4px;color:var(--primary);background:var(--surface);border:1px solid var(--edge);border-radius:4px}
+.ref-calendar-group button strong {font-variant-numeric:tabular-nums}
+.ref-calendar-group button[aria-pressed=true] {border-color:var(--primary);background:#e6f3ef;color:var(--primary)}
+.ref-series,.ref-hour {display:flex;gap:5px 15px;flex-wrap:wrap;font-size:var(--type-label)}
+.ref-series {justify-content:flex-end;padding:3px 4px}
+.ref-series span::before {content:"";width:16px;border-top:2px solid var(--line-color);display:inline-block;vertical-align:middle;margin-right:4px}
+.ref-series .ref-band-key::before {background:#e2f1ed;height:8px;border:1px solid #bdd5ca}
+.ref-series .prediction::before {border-color:var(--prediction);border-top-style:dashed}
+.ref-hour {justify-content:flex-start;background:var(--subtle);padding:7px 9px}
+.ref-hour-ledger {margin-top:6px;font-size:var(--type-label);color:var(--muted)}
+.ref-hour-ledger .weather-table-scroll {max-height:215px}
+.ref-facts-heading {margin:12px 0 6px}
+.weather-table-scroll {max-width:100%;overflow:auto}
+.reference-facts {width:100%;border-collapse:collapse}
+.reference-facts th,.reference-facts td {border:0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;padding:4px 7px;font-size:12px;font-weight:450}
+.reference-facts thead th {background:var(--panel);font-weight:650;color:var(--primary)}
+.reference-facts th:first-child {text-align:left}
+.reference-facts thead small {display:block;font-size:var(--type-compact);font-weight:450}
+.ref-basis,.weather-day-sources {margin:7px 0;color:var(--muted);font-size:var(--type-label)}
+.weather-day-sources {padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.weather-day-sources > div {margin:5px 0}
+.reference-basket {display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.reference-basket > button {justify-self:start}
+.ref-jump {display:none}
+#ref-compare-heading {scroll-margin-top:65px}
+.manual-selection > footer {position:sticky;bottom:0;z-index:1;background:var(--surface);padding:8px 0;border-top:1px solid var(--line)}
+.reference-calendar button[data-included]::after {content:"✓";position:absolute;top:0;right:2px;font-size:11px;font-weight:700}
+.selected-reference-days span {display:inline-flex}
+.selected-reference-days span button+button {border-left:0}
+@media(max-width:820px) {
+  .manual-pick-columns {grid-template-columns:minmax(210px,.75fr) minmax(0,1.5fr);gap:12px}
+  .ref-inspector {padding-left:12px}
+}
+@media(max-width:680px) {
+  .work-dialog.manual-pick-dialog {width:calc(100vw - 12px)}
+  .manual-pick-dialog .dialog-body {padding:12px}
+  .manual-pick-context {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .manual-pick-context input,.manual-pick-context select {min-width:0;width:100%}
+  .manual-pick-columns {grid-template-columns:minmax(0,1fr)}
+  .reference-basket .ref-jump {display:block;border:0;background:none;color:var(--primary);text-decoration:underline;padding:3px}
+  .ref-inspector {border-left:0;padding:12px 0 0;border-top:1px solid var(--line)}
+  .reference-facts th,.reference-facts td {padding:4px;font-size:11px}
+}

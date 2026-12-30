@@ -58,6 +58,18 @@ from src.forecast import schedule, periods
 from src import cli, update_data, workbench
 assert [m["code"] for m in registry.market_directory()] == [code]
 assert get_args(registry.Market) == (code,)
+from importlib.util import find_spec
+if find_spec("fastapi"):
+    from tests.test_web import request
+    from src.web import create_app
+    app = create_app()
+    assert [m["code"] for m in request(app, "/api/markets")[1]] == [code]
+    assert request(app, "/api/monitor/day?view=overview&market="+other)[0] == 422
+    assert request(app, "/api/monitor/load?market="+other, {})[0] == 422
+    assert request(app, "/api/operations/rosters/preview",
+                   dict(market=other, portfolio="P", packet="{}", target="2026-12-01"))[0] == 422
+    if other == "hainan":
+        assert request(app, "/api/markets/hainan/settlements")[0] == 404
 assert schedule.sync_markets({}) == (code,)
 assert workbench.ENABLED_MARKETS == (code,)
 assert update_data.ENABLED_MARKETS == (code,)

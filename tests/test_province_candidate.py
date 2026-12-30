@@ -1,5 +1,6 @@
 """The candidate uses one provincial selection, even for users with different histories."""
 
+import argparse
 from contextlib import redirect_stdout
 import csv
 from datetime import date, datetime, time, timedelta
@@ -403,15 +404,15 @@ class ProvinceCandidateTest(unittest.TestCase):
         self.assertIsNone(legacy["weather_version"])
         self.assertNotEqual(legacy["candidate_id"], default["candidate_id"])
 
-        from src import workbench
-        argv = [
-            "gridline", "forecast-generate", "--market", "guangdong", "--portfolio", self.request["portfolio"],
+        parser = argparse.ArgumentParser()
+        entrypoints.add_commands(parser.add_subparsers(dest="action", required=True))
+        args = parser.parse_args([
+            "forecast-generate", "--market", "guangdong", "--portfolio", self.request["portfolio"],
             "--date", "2026-11-26", "--cutoff", "2026-11-25T10:00+08:00", "--scope", "roster",
             "--reference-dates", "2026-11-20", "2026-11-18",
-        ]
-        with (patch.object(entrypoints, "local_connection", return_value=self.dsn),
-              patch("sys.argv", argv), redirect_stdout(StringIO()) as out):
-            workbench.main()
+        ])
+        with patch.object(entrypoints, "local_connection", return_value=self.dsn), redirect_stdout(StringIO()) as out:
+            entrypoints.run_command(args)
         self.assertEqual(json.loads(out.getvalue()), default)
 
     def test_manual_dates_checked_against_frozen_scope_and_cutoff(self):

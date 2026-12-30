@@ -62,10 +62,6 @@ def main():
     if os.environ.get("GITHUB_ACTIONS") != "true" or any((ROOT / p).exists() for p in (".local", "private-data")):
         raise SystemExit("Only run on a clean GitHub Actions checkout")
     assert not any(find_spec(name) for name in ("fastapi", "uvicorn", "starlette"))
-    assert command("--read-only", "skill")["data"]["content"] == (ROOT / "src/skills/gridline/SKILL.md").read_text(encoding="utf-8")
-    assert "daily plan" in command("--json", "--help")["data"]["read_only"]
-    assert command("--read-only", "doctor", code=2)["data"]["database_version"] is None
-    assert command("--read-only", "daily", "run", "--market", "hainan", code=2)["errors"] == ["read_only_violation"]
     assert command("doctor", code=2)["database_version"] is None
     assert command("monitor", "--market", "hainan", "--user-code", "用户甲", code=64)["errors"] == ["unsupported_view_options"]
     for action in ("replay", "validate"):
@@ -86,17 +82,14 @@ def main():
             assert selected["markets"] == [market] and selected["status"] == "ready"
             assert command("init", *flags) == selected
             assert command("doctor")["database_version"] == selected["database_version"]
-            assert command("--read-only", "doctor")["data"]["markets"] == [market]
-            assert command("--read-only", "context", "--market", other, code=2)["errors"] == ["market_disabled"]
             assert not command("context", "--market", market, "--revisions", "monitor")["revisions"]
             assert command("monitor", "--market", market)["settlement_issue"]
             assert command("monitor", "--market", market, "--view", "user", "--profile",
                            "--user-code", "测试户", code=2)["status"] == "blocked"
             assert command("context", "--market", other, code=2)["errors"] == ["market_disabled"]
         assert len(command("init", "--market", "all", *flags)["markets"]) == 2
-        suites = ["tests.test_agent_cli", "tests.test_windows_install", "tests.test_migrations", "tests.test_market_selection", "tests.test_daily_png",
-                  "tests.test_hainan_review", "tests.test_hainan_replay", "tests.test_board_png",
-                  "tests.test_board_reports", "tests.test_monitor", "tests.test_hainan_settlements",
+        suites = ["tests.test_windows_install", "tests.test_migrations", "tests.test_market_selection", "tests.test_daily_png",
+                  "tests.test_hainan_review", "tests.test_board_reports", "tests.test_monitor", "tests.test_hainan_settlements",
                   "tests.test_guangdong_manual", "tests.test_guangdong_corrections",
                   "tests.test_update_data.WeatherSyncTest", "tests.test_update_data.WeatherCrashRecovery",
                   "tests.test_settlement_downloads", "tests.test_daily_headless"]

@@ -1,0 +1,6 @@
+.user-identity { display:grid; gap:1px; min-width:0; line-height:1.35; text-align:left; }
+.user-identity-name { color:var(--strong); font-weight:600; overflow-wrap:anywhere; }
+.user-identity-code { color:var(--muted); font-size:var(--type-compact); font-variant-numeric:tabular-nums; letter-spacing:.01em; overflow-wrap:anywhere; }
+.user-identity-code-only { color:var(--primary); font-size:var(--type-body); font-weight:550; }
+.user-link { display:block; width:100%; min-height:0; padding:2px 0; border:0; background:none; text-align:left; color:inherit; cursor:pointer; }
+.user-link:hover .user-identity-name,.user-link:focus-visible .user-identity-name { text-decoration:underline; text-underline-offset:3px; }

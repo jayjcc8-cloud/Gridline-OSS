@@ -20,7 +20,7 @@ class BackendVersion(unittest.TestCase):
         self.package.mkdir(parents=True)
 
     def test_runtime_inputs_change_the_version_without_a_git_checkout(self):
-        for name in ("report_narrative.py", "candidates.sql", "method_names.json", "hainan_replays.json"):
+        for name in ("report_narrative.py", "candidates.sql", "method_names.json"):
             with self.subTest(name=name):
                 path = self.package / name
                 path.write_text("{}")

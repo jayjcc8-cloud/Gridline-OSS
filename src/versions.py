@@ -43,8 +43,7 @@ def backend_version():
     inputs = {}
     for path in (ROOT / "src").rglob("*"):
         name = path.relative_to(ROOT).as_posix()
-        if path.suffix not in (".py", ".sql") and name not in (
-                "src/forecast/method_names.json", "src/forecast/hainan_replays.json"):
+        if path.suffix not in (".py", ".sql") and name != "src/forecast/method_names.json":
             continue
         # These workstation-only annual studies are excluded from release archives.
         if path.match("src/markets/jiangsu/annual_*.py") or path.is_symlink() or not path.is_file():

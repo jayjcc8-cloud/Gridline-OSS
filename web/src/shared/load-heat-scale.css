@@ -1,0 +1,11 @@
+.load-heat-legend {display:grid;gap:5px;margin:7px 0;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.load-heat-key {display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;max-width:30rem}
+.load-heat-key > :first-child {margin-right:auto}
+.heat-missing {background:repeating-linear-gradient(135deg,var(--panel),var(--panel) 2px,var(--edge) 2px,var(--edge) 3px)}
+.load-heat-legend span i {display:inline-block;width:12px;height:9px;vertical-align:baseline}
+.load-heat-ramp {max-width:30rem}
+.load-heat-ramp > :first-child {display:flex;height:7px;gap:1px}
+.load-heat-ramp i {flex:1}
+.load-heat-ramp > :last-child {display:grid;grid-template-columns:repeat(3,1fr);margin-top:2px}
+.load-heat-ramp span:nth-child(2) {text-align:center}
+.load-heat-ramp span:last-child {text-align:right}

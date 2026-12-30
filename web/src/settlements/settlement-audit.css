@@ -1,0 +1,28 @@
+.settlement-state-bar { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px 12px; margin:0 0 12px; padding:10px var(--inset);
+  border-left:3px solid var(--primary); border-radius:var(--radius); background:var(--wash); color:var(--secondary); font-size:var(--type-label); }
+.settlement-state-bar strong { color:var(--ink); font-size:var(--type-body); }
+.settlement-state-bar.is-partial { border-left-color:#a66a16; background:#fff5df; color:#704d14; }
+.settlement-state-bar.is-partial strong { color:#704d14; }
+.settlement-state-bar.is-no_data { border-left-color:var(--muted); background:var(--panel); }
+.settlement-state-bar.is-unknown { border-left-color:var(--muted); background:var(--panel); }
+.settlement-summary > div { min-width:0; }
+.settlement-summary small { display:inline; overflow-wrap:anywhere; }
+.settlement-semantics { margin-bottom:12px; }
+.settlement-semantics .panel-head h3 { font-size:var(--type-body); }
+.settlement-semantics .panel-head > span { color:var(--muted); font-size:var(--type-label); }
+.settlement-semantics dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 22px; padding:12px var(--inset) 6px; font-size:var(--type-label); }
+.settlement-semantics dl > div { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:4px 10px; min-width:0; }
+.settlement-semantics dt { color:var(--muted); }
+.settlement-semantics dd { min-width:0; }
+.settlement-semantics .is-inferred dd,.settlement-semantics .is-unconfirmed dd,.settlement-semantics .is-unknown dd,.settlement-semantics .is-missing dd { color:#704d14; }
+.settlement-semantics-note { padding:4px var(--inset) 11px; color:var(--muted); font-size:var(--type-compact); }
+.settlement-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.settlement-bridge { border-left:3px solid var(--primary); }
+.settlement-bridge > strong { display:block; margin-bottom:5px; color:var(--ink); }
+.settlement-bridge p { margin:0 0 9px; font-size:var(--type-body); }
+.settlement-bridge .settlement-actions { margin-top:8px; }
+.settlement-state .btn { font-size:var(--type-body); }
+.settlement-unit { overflow-wrap:anywhere; }
+@media(max-width:800px) {
+  .settlement-semantics dl { grid-template-columns:minmax(0,1fr); }
+}

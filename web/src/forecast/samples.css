@@ -1,0 +1,44 @@
+.work-tabs a { display:inline-flex; align-items:center; min-height:38px; color:var(--primary); font-size:14px; text-underline-offset:4px }
+.context-strip a,.sample-formula a { color:var(--primary); text-underline-offset:3px }
+.sample-method ol { padding:0; margin:0; list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.sample-method li { padding:12px var(--inset); font-size:14px }
+.sample-method li + li { border-left:1px solid var(--line) }
+.sample-method p,.group-math p { margin-top:5px; color:var(--secondary); line-height:1.65 }
+.sample-foot { padding:8px var(--inset); color:var(--secondary); font-size:13px }
+.sample-method .sample-foot { background:var(--panel); margin:0 }
+.weather-summary { padding:12px var(--inset) 8px }
+.weather-audit.audit { border:0; border-top:1px solid var(--line); margin:0; padding:10px var(--inset) }
+.weather-audit dd { min-width:0; overflow-wrap:anywhere }
+.weather-audit dl>div { display:contents }
+.weather-audit .sample-scroll,.weather-audit details,.weather-audit label { display:block; margin-top:10px }
+.weather-audit .sample-scroll td,.weather-audit .sample-scroll th { white-space:nowrap }
+.sample-scroll { overflow:auto; max-height:400px }
+.sample-scroll th { position:sticky; top:0; z-index:1; white-space:nowrap }
+.sample-scroll small,.sample-customer small,.formula-body>small { display:block; color:var(--muted); font-size:var(--type-label) }
+.sample-days td:not(:first-child), .sample-days th:not(:first-child) { text-align:right }
+.sample-days td:first-child { white-space:nowrap }
+.sample-days td,.sample-days th { padding-inline:15px }
+.sample-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:15px; align-items:start }
+.sample-columns .panel { min-width:0 }
+.sample-list .pagination,.sample-filters { padding:10px var(--inset); margin:0 }
+.sample-customer { display:block; max-width:100%; text-align:left; background:none; border:0; color:var(--primary); padding:2px 0; line-height:1.4 }
+.sample-list td:first-child { max-width:17em; overflow-wrap:anywhere }
+.sample-list th:nth-child(2),.sample-list td:nth-child(2) { text-align:left }
+.sample-list th:last-child,.sample-list td:last-child { text-align:right; white-space:nowrap }
+.formula-body { padding:13px 16px 16px }
+.formula-body h3 { overflow-wrap:anywhere; font-size:16px }
+.sample-equation { margin:11px 0; padding:11px 14px; background:var(--wash); border-left:3px solid var(--primary) }
+.sample-equation span { display:block; font-size:var(--type-label); color:var(--secondary) }
+.sample-equation strong { display:block; font-size:clamp(16px,1.7vw,23px); font-weight:630; overflow-wrap:anywhere }
+.sample-equation p,.group-math { font-size:var(--type-body) }
+.group-math { padding:12px 1px 0 }
+.sample-columns+.batch dd { min-width:0; overflow-wrap:anywhere }
+@media(max-width:850px) { .sample-columns { grid-template-columns:1fr } }
+@media(max-width:560px) {
+  .sample-method ol { grid-template-columns:1fr }
+  .sample-method li { padding:8px 12px }
+  .sample-method li+li { border-left:0; border-top:1px solid var(--line) }
+  .sample-days th,.sample-days td { padding-inline:8px }
+  .sample-list .pagination { gap:5px }
+  .sample-formula .hour-select { flex-wrap:wrap; justify-content:flex-end }
+}

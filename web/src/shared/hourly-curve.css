@@ -1,0 +1,6 @@
+.sheet-plot { display: block; width: 100%; height: auto }
+.sheet-plot text { font: var(--type-label) var(--figures); fill: var(--muted) }
+.sheet-plot-empty { display: grid; place-items: center; min-height: 180px; color: var(--muted); font-size: 13px }
+svg .curve-hit { cursor:pointer }
+svg .curve-hit:hover { fill:#1b241f10 }
+svg .curve-hit:focus-visible { outline:0; stroke:var(--primary); stroke-width:1.5 }

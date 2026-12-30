@@ -12,6 +12,49 @@ from src import __main__ as entry, local_db, primary, runtime, windows_db as db
 from src.markets.registry import WORKBENCH_MARKETS
 
 
+class WindowsPackage(TestCase):
+    def test_desktop_rejects_cli_entry_points_and_skills_before_copying_assets(self):
+        from deploy.windows.build import prepare_team_files
+
+        home = Path(self.enterContext(TemporaryDirectory())).resolve()
+        for index, name in enumerate(("src/__main__.py", "src/cli.py", "src/workbench.py",
+                                      "src/new_tool/__main__.py", "src/skills/gridline/SKILL.md")):
+            with self.subTest(name=name):
+                stage = home / str(index)
+                leaked = stage / name
+                leaked.parent.mkdir(parents=True)
+                leaked.touch()
+                with self.assertRaisesRegex(ValueError, "Desktop must not include CLI"):
+                    prepare_team_files(stage, home / "dist")
+                self.assertFalse((stage / "web").exists())
+
+    def test_team_files_have_neutral_roles_and_no_business_inputs(self):
+        import ast
+        import shutil
+        from deploy.windows.build import prepare_team_files
+        from src.modeling.hainan_focus import NAMES
+
+        home = Path(self.enterContext(TemporaryDirectory())).resolve()
+        stage = home / "package"
+        models = stage / "src/modeling"
+        models.mkdir(parents=True)
+        for module in ("hainan_focus", "hainan_watch", "hainan_run_hours"):
+            shutil.copyfile(runtime.ROOT / f"src/modeling/{module}.py", models / f"{module}.py")
+        dist = home / "dist"
+        dist.mkdir()
+        (dist / "index.html").write_text("<html></html>")
+        prepare_team_files(stage, dist)
+        self.assertTrue((stage / "web/dist/index.html").exists())
+        self.assertFalse((stage / "private-data").exists())
+        tree = ast.parse((models / "hainan_focus.py").read_text(encoding="utf-8"))
+        roles = next(ast.literal_eval(node.value) for node in tree.body
+                     if isinstance(node, ast.Assign) and node.targets[0].id == "NAMES")
+        self.assertEqual(roles, tuple(f"FOCUS_{i:02d}" for i in range(1, len(NAMES)+1)))
+        for source in models.glob("*.py"):
+            text = source.read_text(encoding="utf-8")
+            self.assertFalse(any(name in text for name in NAMES))
+
+
 class WindowsInstall(TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory())).resolve()

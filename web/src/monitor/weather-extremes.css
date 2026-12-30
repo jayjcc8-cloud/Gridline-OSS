@@ -1,0 +1,23 @@
+.weather-extremes {border-top:1px solid var(--line);padding:16px;color:var(--ink)}
+.weather-extremes header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.weather-extremes header h3 {font-size:1.02rem;margin:0 0 2px}
+.weather-extremes small,.risk-method,.risk-empty,.risk-paging {color:var(--secondary);font-size:.8rem}
+.weather-extremes header span { color:var(--muted); font-size:var(--type-label) }
+.risk-screens { display:grid; border-top:1px solid var(--line) }
+.risk-screens button { display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:3px 6px; border:0; border-radius:0; border-bottom:1px solid var(--line); text-align:left; background:var(--surface); color:var(--ink); padding:8px 6px; font-size:var(--type-body) }
+.risk-screens button:hover { background:var(--subtle) }
+.risk-screens button[aria-pressed=true] { background:var(--wash); box-shadow:inset 2px 0 var(--primary) }
+.risk-screens button b { grid-row:1; grid-column:2; text-align:right; color:var(--muted); font-size:var(--type-label); font-weight:500 }
+.risk-screens button small { font-size:var(--type-label); color:var(--muted) }
+.risk-screens button>small:last-child { grid-column:2; text-align:right }
+.risk-screens button .risk-hit { color:#a34216; font-weight:650 }
+.risk-event-table {overflow:auto;margin-top:10px}
+.risk-event-table table {width:100%;border-collapse:collapse;text-align:left;font-size:.85rem;font-variant-numeric:tabular-nums}
+.risk-event-table td,.risk-event-table th {padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.risk-event-table th {color:var(--muted);font-weight:600;white-space:nowrap}
+.risk-event-table td small {display:block}
+.risk-inspect {background:transparent;border:0;border-radius:0;padding:0;color:var(--primary);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.risk-event-table details {max-width:20em;overflow-wrap:anywhere}
+.risk-paging {display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:6px}
+.risk-method {margin-top:12px}.risk-method p,.risk-method ul,.risk-empty {margin:8px 0}
+.risk-method ul {padding-left:1.2rem}

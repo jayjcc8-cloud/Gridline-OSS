@@ -97,17 +97,6 @@ class Confirmation(TestCase):
                                          require_before_delivery=True)
         self.publish.assert_called_once()
 
-    def test_json_preview_still_requires_the_same_local_confirmation(self):
-        from src import __main__ as entry
-        with redirect_stdout(StringIO()) as out, patch("os.umask"):
-            self.assertEqual(entry._json(["adoption", "preview"]), 0)
-        self.assertEqual(json.loads(out.getvalue())["data"], self.original)
-        self.file.write_text(out.getvalue(), encoding="utf-8")
-        self.dialog.return_value.stdout = "false"
-        self.assertEqual(self.choose(2)["status"], "cancelled")
-        self.dialog.assert_called_once()
-        self.save.assert_not_called()
-
     def test_stale_draft_or_new_archive_invalidates_offer(self):
         self.state["revision"] = 3
         self.assertEqual(self.choose(2)["errors"], ["stale_preview"])

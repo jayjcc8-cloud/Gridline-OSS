@@ -65,3 +65,7 @@ acceptance.json
 !/research/check.py
 !/research/gd-*/*.py
 !/research/gd-feedback-1229/metering/*.py
+
+/web/node_modules/
+/web/dist/
+/web/public/maps/

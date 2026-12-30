@@ -368,6 +368,7 @@ def preview_similar(connection, market, portfolio, delivery_date, cutoff):
     """Use exactly the same inputs and fingerprint as the candidate writer."""
     payload, history = similar_candidate(connection, market, portfolio, delivery_date, cutoff)
     return {**_preview(payload, history), "similar_days": payload["similar_days"],
+            "calendar_basis": payload["calendar_basis"],
             "subtotal_hours": [h["observed_mwh"] for h in payload["hours"]]}
 
 

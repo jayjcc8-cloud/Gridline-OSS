@@ -14,8 +14,8 @@ from .portfolio.management import load_initial
 from .runtime import check_write_paths
 
 
-def command_parser(parser_class=argparse.ArgumentParser):
-    parser = parser_class(prog="gridline", description=PROJECT_NAME, allow_abbrev=False)
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="gridline", description=PROJECT_NAME, allow_abbrev=False)
     commands = parser.add_subparsers(dest="action", required=True)
     select = commands.add_parser("select-market", help="设置本目录启用的市场，下次命令生效")
     select.add_argument("market", choices=(*WORKBENCH_MARKETS, "all"))
@@ -27,18 +27,6 @@ def command_parser(parser_class=argparse.ArgumentParser):
     audit.add_argument("--market", choices=ENABLED_MARKETS, required=True)
     audit.add_argument("--cutoff", type=datetime.fromisoformat, required=True)
     entrypoints.add_commands(commands)
-    return parser
-
-
-def execute(args):
-    if args.action == "compare-cutoff":
-        return comparison_at(local_connection(), args.market, args.cutoff)
-    check_write_paths(ROOT)
-    return entrypoints.run_command(args)
-
-
-def main() -> None:
-    parser = command_parser()
     args = parser.parse_args()
     if args.action == "select-market":
         try:
@@ -46,8 +34,14 @@ def main() -> None:
         except (OSError, ValueError, KeyError) as error:
             parser.error(str(error))
         return
+    if args.action == "compare-cutoff":
+        try:
+            print(json.dumps(comparison_at(local_connection(), args.market, args.cutoff), ensure_ascii=False))
+        except ValueError as error:
+            parser.error(str(error))
+        return
+    check_write_paths(ROOT)
     if args.action in ("load", "migrate"):
-        check_write_paths(ROOT)
         check_only = args.action == "migrate" and args.check
         if not check_only:
             start_database()
@@ -83,7 +77,7 @@ def main() -> None:
                 print(f"代理名单 {batch['batch_id']} 已核对 {batch['records']} 户。")
     else:
         try:
-            print(json.dumps(execute(args), ensure_ascii=False, default=str, allow_nan=False))
+            entrypoints.run_command(args)
         except (ValueError, LookupError, OSError) as error:
             parser.exit(2, f"{error}\n")
 

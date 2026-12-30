@@ -53,15 +53,7 @@ def build_primary(conn, day, cutoff, *, paired=False, frozen=None):
     return batch
 
 
-def replay_primary(conn, day, cutoff, version):
-    """Historical report computation only. Never publish or substitute a newer method."""
-    if version not in PRIMARY_LABELS:
-        raise ValueError("海南分层选日历史版本不可用")
-    batch, _, _ = _prepare_primary(conn, day, cutoff, version=version)
-    return batch
-
-
-def _prepare_primary(conn, day, cutoff, *, paired=False, frozen=None, version=hainan_behavior.VERSION):
+def _prepare_primary(conn, day, cutoff, *, paired=False, frozen=None):
     """Build the scheduled model once. Only a historical comparison keeps the workbench control."""
     options = {}
     if frozen is not None:
@@ -91,22 +83,21 @@ def _prepare_primary(conn, day, cutoff, *, paired=False, frozen=None, version=ha
     # Monthly shapes are already final. Do not blend them with ordinary history
     # again, or let a second reference-day choice remove the holiday effect.
     ordinary = {u: curve for u, curve in workbench.items() if u not in references}
-    base, decisions = layered.predict(window, profiles, ordinary, site_g,
-                                      extrapolate_cold=version != hainan_behavior.LEGACY_VERSION)
+    base, decisions = layered.predict(window, profiles, ordinary, site_g, extrapolate_cold=True)
     for code, ref in references.items():
         base[code] = workbench[code]
         decisions[code] = dict(mode="keep", shape="keep", january_reference=ref["mode"])
     batch["layered"] = {"parameters": layered.PARAMETERS, "decisions": decisions}
-    plans, _ = hainan_behavior.plan(window, profiles, batch, primary_only=True, version=version)
+    plans, _ = hainan_behavior.plan(window, profiles, batch, primary_only=True)
     replacements = plans[PRIMARY]
     batch.update(
         curves={PRIMARY: base | replacements}, baseline=PRIMARY,
-        methods={PRIMARY: version},
+        methods={PRIMARY: hainan_behavior.VERSION},
         site_g={"reason": reason, "parameters": hainan_run_hours.SITE_G_PARAMETERS, "changed": site_g is not None},
         adjusted={u: decisions[u]["mode"] for u, values in replacements.items() if values != base[u]},
     )
     batch.pop("reference_weights")
-    _check_primary(batch, archived=version != hainan_behavior.VERSION)
+    _check_primary(batch)
     if frozen is not None:
         # Validate the *entire* scheduled record before reattaching the historical control.
         restored = json.loads(frozen_json(dict(batch, kind=frozen["kind"], frozen_at=frozen["frozen_at"])))

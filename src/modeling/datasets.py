@@ -13,6 +13,7 @@ from ..migrations import ensure
 from ..sample_processing import changes, overlay
 from ..versions import decode_cursor, fingerprint as _digest
 from .settlement_clock import received_source
+from ..markets.registry import require_enabled
 from ..markets import LOCAL, begin_snapshot, market_store
 from ..local_db import read_snapshot
 from ..markets.history import observed_users
@@ -232,6 +233,7 @@ def _require(conn, dataset_id):
                           (dataset_id,)).fetchone() if _ready(conn) else None
     if record is None:
         raise LookupError("建模数据集版本不存在")
+    require_enabled(record["manifest"]["market"])
     return record["manifest"]
 
 

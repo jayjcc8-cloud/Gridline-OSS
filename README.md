@@ -11,33 +11,23 @@ Gridline 用于电力市场的到件核查、负荷预测和逐时复盘。选�
 
 Windows 安装包自带运行环境与本地数据库，无需 Docker 或虚拟机。首次使用是空库。更新前先备份本机资料并退出应用，只使用对应版本的安装包。源码部署与 Windows 安装版各自独立。不要覆盖其他工作目录或共用数据库。
 
-## CLI 快速开始
+## Desktop 快速开始
 
-Windows 安装后重新打开终端，执行 `gridline --help`。首次初始化可以运行 `gridline init --market hainan`，也可将市场换成 `guangdong` 或 `all`。升级前运行 `gridline stop`。
+Windows 安装后打开 **Gridline OSS**，在本机浏览器选择市场。更新前在「本机」中退出工作台，单独关闭标签页会保留本机服务。桌面安装包不写入 CLI 路径。
 
-从源码启动需要 Git、uv 和 Python 3.12。查看帮助无需数据库，源码版初始化还需 Docker Compose v2 和 PostgreSQL 17 镜像。
+从源码启动需要 Git、uv、Python 3.12、Docker Compose v2、Node.js 22.18 或更高版本和 pnpm 10。先在独立目录构建页面并初始化本地库。
 
 ```sh
-git clone --branch main https://github.com/jayjcc8-cloud/Gridline-OSS.git gridline-cli
-cd gridline-cli
-uv sync --python 3.12 --locked
-uv run --no-sync gridline --help
+git clone --branch desktop https://github.com/jayjcc8-cloud/Gridline-OSS.git gridline-desktop
+cd gridline-desktop
+uv sync --python 3.12 --locked --extra web --extra training
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web build
 uv run --no-sync gridline init --market hainan
-uv run --no-sync gridline --read-only doctor
+uv run --no-sync gridline web
 ```
 
-## Agent 调用
-
-用 `gridline skill` 查看[通用 SKILL.md](src/skills/gridline/SKILL.md)。在同一个实例中运行以下命令。源码版在命令前加 `uv run --no-sync`。
-
-```sh
-gridline --json --help
-gridline --read-only doctor
-gridline --read-only context --market hainan --revisions monitor
-gridline --read-only monitor --market hainan
-```
-
-`--read-only` 返回 JSON，禁止业务写入和自动启动数据库。`--json` 单独使用时允许写命令。检查 `status`、`errors` 和 `data`。空库就绪仅代表结构可用。公开版回放登记表为空，未登记时会返回受阻。
+市场可改为 `guangdong` 或 `all`。实绩表可复制 24 段和到件日总量。城市权重使用表格展示，公开发行版未附第三方地图边界。需要命令行和 Agent 技能时请使用 [main 分支](https://github.com/jayjcc8-cloud/Gridline-OSS/tree/main)。
 
 ## 数据与模型
 

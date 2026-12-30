@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>日期选择组件回归</title>
+<main id="root"></main>
+<script type="module">
+  import { createElement as h, useState } from "react";
+  import { createRoot } from "react-dom/client";
+  import { ArchiveDatePicker } from "/src/shared/archive-date-picker.tsx";
+  import "/src/style.css";
+
+  function Fixture() {
+    const singleInitial = {start:"2028-02-28",end:"2028-02-28"};
+    const rangeInitial = {start:"2028-02-28",end:"2028-03-03"};
+    const [single, setSingle] = useState(singleInitial);
+    const [range, setRange] = useState(rangeInitial);
+    const [singleSaved, setSingleSaved] = useState(0);
+    const [rangeSaved, setRangeSaved] = useState(0);
+    const [archive, setArchive] = useState(false);
+    const dates = archive ? ["2028-02-24","2028-02-28","2028-03-03","2028-03-06"] : undefined;
+    return h("div", {},
+      h(ArchiveDatePicker, {label:"业务日期", value:single, dates,
+        min:"2028-02-25", max:"2028-03-05", allowClear:true, clearLabel:"清空单日",
+        onChange(next) {setSingle(next); setSingleSaved(saved => saved+1);}}),
+      h("output", {"aria-label":"单日已提交"}, JSON.stringify({value:single,saved:singleSaved})),
+      h(ArchiveDatePicker, {label:"统计区间", range:true, value:range, dates,
+        min:"2028-02-25", max:"2028-03-05", allowClear:true, clearLabel:"清空区间",
+        onChange(next) {setRange(next); setRangeSaved(saved => saved+1);}}),
+      h("output", {"aria-label":"区间已提交"}, JSON.stringify({value:range,saved:rangeSaved})),
+      h("button", {onClick:() => {setSingle(singleInitial); setRange(rangeInitial);}}, "恢复初值"),
+      h("button", {onClick:() => setArchive(!archive)}, "切换日期来源"));
+  }
+  createRoot(document.getElementById("root")).render(h(Fixture));
+</script>
+</html>

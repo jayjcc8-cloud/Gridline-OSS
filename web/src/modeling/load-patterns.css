@@ -1,0 +1,31 @@
+.pattern-cutoff { margin-bottom: 16px }
+.pattern-period, .pattern-method { color: var(--muted); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere }
+.pattern-period { margin: 12px 0 4px }
+.pattern-method summary { cursor: pointer; color: var(--primary); width: fit-content }
+.pattern-method p { margin: 7px 0; max-width: 90ch }
+.pattern-table .link-btn, .pattern-period .link-btn {
+  background: none; color: var(--primary); padding: 0; text-align: left; border: none;
+  max-width: 19em; white-space: normal; overflow-wrap: anywhere; font-size: inherit;
+}
+.pattern-table .link-btn:hover, .pattern-period .link-btn:hover { text-decoration: underline }
+.pattern-table .ops-scroll td { font-variant-numeric: tabular-nums }
+.pattern-table .ops-scroll :is(td, th) { padding-inline: 11px }
+.pattern-table .ops-scroll small { margin-top: 2px }
+.pattern-detail .dialog-body { grid-template-columns: minmax(0,1fr); line-height: 1.6; overflow-wrap: anywhere }
+.pattern-detail h3 { font-size: 15px; margin: 5px 0 0 }
+.pattern-detail > header { z-index: 3 }
+@media (max-width: 680px) {
+  .pattern-table .ops-tools h2 { width: 100% }
+  .pattern-table .link-btn { max-width: 10em }
+  .pattern-table .ops-scroll td:first-child small { white-space: normal; overflow-wrap: anywhere; max-width: 11em }
+}
+.pattern-switch, .pattern-legend { display: flex; gap: 5px; flex-wrap: wrap; align-items: center }
+.pattern-switch button { padding: 5px 11px; border-radius: 5px; border: 1px solid var(--rule); font-size: 14px; color: var(--ink); background: var(--surface) }
+.pattern-switch button[aria-pressed=true] { background: var(--primary); border-color: var(--primary); color: white }
+.pattern-legend { gap: 4px 15px }
+.pattern-legend span::before { display: inline-block; background: var(--actual); width: 14px; height: 3px; content: ""; vertical-align: middle; margin-right: 5px }
+.pattern-legend span + span::before { background: var(--benchmark) }
+.pattern-table .pattern-active { background: #f1f9f8 }
+.pattern-detail .ops-scroll td:first-child { white-space: nowrap; min-width: 6em }
+.pattern-detail .ops-values { margin-top: 8px; grid-template-columns: repeat(auto-fit, minmax(154px, 1fr)) }
+.pattern-detail summary { cursor:pointer; color:var(--primary) }

@@ -1,0 +1,83 @@
+name: Gridline Desktop
+
+on:
+  pull_request:
+    branches: [desktop]
+  push:
+    branches: [desktop, 'verify-desktop/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: '1'
+      WORKBENCH_SOURCE_ONLY_TESTS: '1'
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Install shared development tools
+        run: uv sync --python 3.12 --locked
+      - name: Verify public distribution
+        run: uv run --no-sync python -B -m unittest tests.test_distribution_privacy
+      - name: Check the source checkout before installing optional dependencies
+        run: uv run --locked gridline --help
+      - name: Build and test the local web workspace
+        run: |
+          npm exec --yes --package=pnpm@10.33.0 -- pnpm --dir web install --frozen-lockfile
+          npm exec --yes --package=pnpm@10.33.0 -- pnpm --dir web build
+          node --test web/tests/*.test.mjs
+      - name: Build Gridline Desktop for Windows x64
+        if: runner.os == 'Windows'
+        run: uv run --no-sync python -B deploy/windows/build.py
+      - name: Verify installer, recovery, restart and upgrade from outside the checkout
+        if: runner.os == 'Windows'
+        timeout-minutes: 7
+        run: uv run --no-sync python -B -m tests.verify_windows_install
+      - name: Verify offline behavior, migrations, markets and reports
+        run: uv run --no-sync python -B -m tests.verify_portable
+      - name: Verify local API and read-only mode
+        run: |
+          uv sync --locked --extra web --extra training
+          uv run --no-sync python -B -m unittest tests.test_web.LocalAPI tests.test_market_selection tests.test_desktop
+      - name: Save the tested Desktop installer
+        if: runner.os == 'Windows' && github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Gridline-Desktop-x64
+          path: ${{ runner.temp }}/Gridline-Desktop-x64.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Verify Chinese PNG reports without a browser
+        if: runner.os == 'Linux'
+        run: |
+          if ! sudo apt-get -o Acquire::Retries=1 install -y --no-install-recommends fonts-noto-cjk; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=15 update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fi
+          uv run --no-sync python -B -m tests.verify_report_png
+      - name: Run all source regressions on PostgreSQL 17
+        if: runner.os == 'Linux'
+        run: |
+          uv run --no-sync gridline init
+          make check
+      - name: Remove test database
+        if: always() && runner.os == 'Linux'
+        run: |
+          uv run --no-sync python -c 'import subprocess; from src.runtime import runtime; subprocess.run(runtime.compose("down", "-v"), check=True)'

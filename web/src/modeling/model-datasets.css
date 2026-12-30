@@ -1,0 +1,66 @@
+.ds-page { color:var(--ink) }
+.ds-page .workspace-head { margin-bottom:12px; flex-wrap:wrap }
+.ds-actions,.ds-export,.ds-export>div { display:flex; flex-wrap:wrap; align-items:end; gap:var(--filter-gap) }
+.ds-actions { align-items:center; min-width:0 }
+.ds-actions label { display:flex; align-items:center; white-space:nowrap }
+.ds-actions label { gap:6px; color:var(--muted); font-size:var(--type-label); min-width:0 }
+.ds-actions select { max-width:min(100%,375px); min-width:0; color:var(--ink); font-size:var(--type-body) }
+.ds-build,.ds-filters { padding:12px var(--inset) }
+.ds-build p { font-size:var(--type-body); color:var(--muted); margin:11px 0 }
+.ds-page .notice.error { color:#873d31 }
+.ds-periods { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:12px var(--inset) 10px }
+.ds-period { padding:9px 12px; border-left:3px solid var(--bar); background:var(--subtle) }
+.ds-period.backtest { border-color:#9d712e; background:#faf6ee }
+.ds-period h3 { font-size:15px }
+.ds-period p,.ds-period span,.ds-record,.ds-empty,.ds-export,.ds-guide,.ds-calendar,.ds-detail>p,.ds-detail details { font-size:var(--type-body); color:var(--muted) }
+.ds-period>div { font-size:13px; margin-top:4px }
+.ds-period strong { font-size:var(--type-metric); font-weight:650 }
+.ds-counts { display:flex; flex-wrap:wrap; gap:0 12px }
+.ds-record { padding:0 var(--inset) 10px }
+.ds-record details { margin-top:4px }
+.ds-page summary { width:fit-content; color:var(--primary) }
+.ds-page dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:4px 12px; margin:8px 0 }
+.ds-page dd { overflow-wrap:anywhere }
+.ds-calendar,.ds-guide { border-top:1px solid var(--line); padding:8px var(--inset) }
+.ds-guide p { margin:6px 0 }
+.ds-overflow { overflow:auto; max-width:100% }
+.ds-calendar .ds-overflow { max-height:230px; margin-top:8px }
+.ds-overflow th { position:sticky; top:0 }
+.ds-calendar table { min-width:540px }
+.ds-page td,.ds-page th { font-size:13px }
+.ds-page small { display:block; color:var(--muted); font-size:12px }
+.ds-filters input { max-width:15em }
+.ds-export { padding:6px var(--inset); border-block:1px solid var(--line); background:var(--subtle); align-items:center; justify-content:space-between }
+.ds-page a { color:var(--primary); text-underline-offset:3px }
+.ds-inspect { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) }
+.ds-ledger { max-height:570px }
+.ds-ledger table { min-width:520px }
+.ds-ledger td,.ds-ledger th { white-space:nowrap }
+.ds-ledger td:not(:first-child):not(:nth-child(2)),.ds-ledger th:nth-child(n+3),.ds-detail td:last-child,.ds-detail th:last-child { text-align:right }
+.ds-ledger td:first-child,.ds-ledger td:nth-child(2),.ds-ledger th:first-child,.ds-ledger th:nth-child(2) { text-align:left }
+.ds-ledger .link-btn { text-align:left; padding:2px 0 }
+.ds-detail { padding:12px var(--inset); background:var(--subtle); border-left:1px solid var(--line); min-width:0 }
+.ds-detail p { margin:6px 0; overflow-wrap:anywhere }
+.ds-detail h4 { font-size:14px; margin:13px 0 2px }
+.ds-detail table { margin:8px 0 }
+.ds-detail .ds-identity { color:var(--primary) }
+.ds-page .pagination { padding:7px 16px; margin:0; border-top:1px solid var(--line) }
+.ds-empty { padding:12px var(--inset) }
+@media(max-width:800px) {
+  .ds-inspect { grid-template-columns:1fr }
+  .ds-ledger { max-height:300px }
+  .ds-detail { border-left:0; border-top:1px solid var(--line) }
+}
+@media(max-width:550px) {
+  .ds-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:10px }
+  .ds-build label:has(input[type=datetime-local]) { grid-column:1/-1 }
+  .ds-actions { width:100% }
+  .ds-actions label { display:grid; flex:1 1 100% }
+  .ds-actions select { min-width:0; width:100% }
+  .ds-build,.ds-filters,.ds-detail { padding:12px }
+  .ds-periods { grid-template-columns:1fr; gap:7px; padding:10px 12px }
+  .ds-record,.ds-export,.ds-calendar,.ds-guide { padding-inline:12px }
+  .ds-page .panel-head { flex-wrap:wrap }
+  .ds-page dl { grid-template-columns:1fr; gap:2px }
+  .ds-page dd { margin-bottom:5px }
+}

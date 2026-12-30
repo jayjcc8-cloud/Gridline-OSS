@@ -167,10 +167,8 @@ def _blend(curves, scores, original, offsets=None, *, penalties=None):
     return pool.blend(curves, original, plans)
 
 
-def plan(window, profiles, batch, *, primary_only=False, version=VERSION):
+def plan(window, profiles, batch, *, primary_only=False):
     """Classify from history, then edit only the V4 input curve of eligible customers."""
-    if version not in (LEGACY_VERSION, COLD_VERSION, VERSION):
-        raise ValueError("海南分层选日版本不可用")
     data = batch["plan"]
     scores = {date.fromisoformat(d): row for d, row in data["scores"].items()}
     if (not window.end < window.cutoff.date() < window.day or not scores.keys() <= set(window.dates)
@@ -183,7 +181,7 @@ def plan(window, profiles, batch, *, primary_only=False, version=VERSION):
     ranked = set(batch["ranked_users"])
     decisions = batch["layered"]["decisions"]
     cities = {window.cities[u] for u in ranked & decisions.keys()
-              if decisions[u]["mode"] in ("temperature", "state") and window.cities.get(u)} if primary_only and version == VERSION else set()
+              if decisions[u]["mode"] in ("temperature", "state") and window.cities.get(u)} if primary_only else set()
     gaps, penalties = _reference_weather(window, common.keys() | extra.keys(), weekend_cities, cities)
     changes = {k: {} for k in ((METHOD,) if primary_only else TRIALS)}
     groups = dict.fromkeys(batch["missing"], "missing")
@@ -250,7 +248,7 @@ def plan(window, profiles, batch, *, primary_only=False, version=VERSION):
     predictions = {}
     for key, inputs in changes.items():
         predictions[key], _ = hainan_layered.predict(window, profiles, inputs, None,
-                                                     extrapolate_cold=primary_only and version != LEGACY_VERSION)
+                                                     extrapolate_cold=primary_only)
     if primary_only:
         return predictions, groups
     predictions[METHOD] = predictions["weekend"] | predictions["state"]

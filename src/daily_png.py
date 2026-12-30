@@ -1,7 +1,6 @@
-"""Publish a reviewed Hainan sheet or an archive pair. No forecast or adoption writes."""
+"""Agent handoff for two user-reviewed texts. No forecast or adoption writes."""
 
 from collections import Counter
-from contextlib import nullcontext
 from datetime import date, datetime
 from math import isclose, isfinite
 from pathlib import Path
@@ -15,7 +14,7 @@ from .forecast import report_narrative as narrative, report_notes
 from .markets import LOCAL
 from .forecast.daily_reports import sheet_values
 from .modeling import similar_convergence as pool
-from .runtime import READ_ONLY, ROOT, check_write_paths, exclusive_lock, save_json
+from .runtime import ROOT, check_write_paths, exclusive_lock, save_json
 from .versions import fingerprint
 
 HOME = ROOT / ".local/daily-reports"
@@ -221,68 +220,23 @@ def _render(directory, reports, draft, *, preview=False):
 def _publish(home, folder, target, draft, *, preview=False):
     if not ready(draft) and not preview:
         raise DeliveryError("两篇原文尚未全部确认，不能出图")
-
-    def paint(staging):
-        _render(staging, _reports(folder, target), draft, preview=preview)
-        _sources(folder)
-
-    expected = {_filename("forecast", target["delivery_date"], preview),
-                _filename("review", target["review_date"], preview)}
-    return _images(home, draft, preview, expected, paint)
-
-
-def _images(home, draft, preview, expected, paint):
-    """Publish atomically under the caller's lock. A changed file is never overwritten."""
     dest = home / (("preview-" if preview else "") + fingerprint([LAYOUT, draft])[:20])
     daily_archive.check_directory(dest)
     if not dest.exists():
+        reports = _reports(folder, target)
         with TemporaryDirectory(dir=home) as tmp:
             staging = Path(tmp)
-            paint(staging)
-            files = daily_archive.hashes(staging)
-            if files.keys() != expected:
-                raise DeliveryError("日报图片不全")
-            save_json(staging / "manifest.json", dict(draft=draft, files=files))
+            _render(staging, reports, draft, preview=preview)
+            _sources(folder)
+            save_json(staging / "manifest.json", dict(draft=draft, files=daily_archive.hashes(staging)))
             staging.rename(dest)
     record = daily_archive.read(dest, "manifest.json")
     files = daily_archive.hashes(dest)
+    expected = {_filename("forecast", target["delivery_date"], preview),
+                _filename("review", target["review_date"], preview)}
     if record != dict(draft=draft, files=files) or files.keys() != expected:
         raise DeliveryError("图片或确认记录变化，拒绝覆盖")
     return [str(dest / name) for name in sorted(files)]
-
-
-def board_review(day, portfolio, expected, *, preview):
-    """A single Hainan board review has its own data, article, and approval."""
-    from .forecast import board_reports
-    from .report_image import render
-
-    def current():
-        sheet = board_reports.read("hainan", "review", day, portfolio)
-        if sheet["expected"] != expected:
-            raise report_notes.NoteChanged("数据或文案已有更新")
-        return sheet
-
-    check_write_paths(board_reports.ROOT)
-    home = board_reports.HOME
-    daily_archive.check_directory(home)
-    home.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with exclusive_lock(home / ".lock"):
-        sheet = current()
-        if not preview and not sheet["confirmed_at"]:
-            return dict(status="blocked", errors=["board_confirmation_required"])
-        name = _filename("review", day, preview)
-        stamp = dict(basis="board", date=str(day), expected=expected, confirmed_at=sheet["confirmed_at"])
-
-        def paint(staging):
-            sections = [dict(label="复盘分析", text=sheet["text"])]
-            render(staging / name, sheet, {}, sections, TITLES["review"], preview=preview)
-            current()  # The upstream original may change independently of the article lock.
-
-        directory = home / "hainan" / "images"
-        daily_archive.check_directory(directory)
-        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        paths = _images(directory, stamp, preview, {name}, paint)
-        return dict(status="ok", **stamp, **{"preview_png" if preview else "png": paths})
 
 
 def run(action, archive, data=None):
@@ -298,9 +252,7 @@ def run(action, archive, data=None):
     path = home / "analysis.json"
     if action != "draft" and not path.exists():
         raise DeliveryError("尚无待审文案")
-    # save_json atomically replaces the whole draft. A read-only status check needs no lock file.
-    reading = action == "status" and READ_ONLY.get()
-    with nullcontext() if reading else exclusive_lock(home / "analysis.lock"):
+    with exclusive_lock(home / "analysis.lock"):
         draft = daily_archive.read(home, path.name) if path.exists() else None
         if draft is not None:
             _validate(draft)

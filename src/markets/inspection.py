@@ -8,7 +8,6 @@ import argparse
 from pydantic import BaseModel, Field
 
 from .. import primary
-from ..cli import Once, Parser, UsageError
 from ..local_db import ROOT, local_connection, read_snapshot
 from ..modeling.forward_reports import next_delivery
 from . import LOCAL, market_store
@@ -97,7 +96,7 @@ def _scheduled_load(market, now):
     return summaries
 
 
-def _overview(market, selected_date, revision, *, actuals_at=None, compact=False):
+def _overview(market, selected_date, revision, *, actuals_at=None):
     settlement_schema(market)
     spec = registered(market)
     state = {"weather": weather_status(market) if spec.weather else None}
@@ -115,16 +114,9 @@ def _overview(market, selected_date, revision, *, actuals_at=None, compact=False
         except (OSError, ValueError, LookupError):
             state["forecast_issue"] = "定时预测或归档无法核实，请核查生成回执。"
     try:
-        day = get_day(local_connection(), selected_date, revision, market=market, actuals_at=actuals_at,
-                      summary_only=compact)
+        day = get_day(local_connection(), selected_date, revision, market=market, actuals_at=actuals_at)
     except ValueError as error:
-        return {"market": market, **state, "settlement_issue": "settlement_unavailable" if compact else str(error)}
-    if compact:
-        fields = ("market", "date", "day_type", "revision", "available_at", "availability_basis", "meter_scope",
-                  "unit", "unit_status", "interval_semantics", "interval_status", "trial", "actuals_at",
-                  "latest_received_date", "latest_observed_date", "latest_file_date", "user_hourly_batch",
-                  "summary", "hours")
-        return {key: day[key] for key in fields if key in day} | state
+        return {"market": market, **state, "settlement_issue": str(error)}
     return {key: value for key, value in day.items() if key != "users"} | state | {
         "user_codes": sorted(row["user_code"] for row in day["users"])}
 
@@ -167,10 +159,10 @@ def _hour(query):
                    actuals_at=query.actuals_at)
 
 
-def inspect(query, *, compact=False):
+def inspect(query):
     market, day, revision = query.market, query.date, query.revision
     if query.view == "overview":
-        return _overview(market, day, revision, actuals_at=query.actuals_at, compact=compact)
+        return _overview(market, day, revision, actuals_at=query.actuals_at)
     if query.view == "meters":
         return _meters(query)
     if query.view == "hour":
@@ -183,7 +175,8 @@ def inspect(query, *, compact=False):
     return get_day(local_connection(), day, revision, market=market, actuals_at=query.actuals_at)
 
 
-def execute(argv=None, *, compact=False):
+def main():
+    from ..cli import Once, Parser, UsageError
     parser = Parser(prog="gridline monitor", description=__doc__, allow_abbrev=False,
                     argument_default=argparse.SUPPRESS)
     parser.add_argument("--market", action=Once, choices=ENABLED_MARKETS, required=True)
@@ -202,7 +195,7 @@ def execute(argv=None, *, compact=False):
     parser.add_argument("--meter", action=Once)
     parser.add_argument("--profile", action="store_true", help="单户附带近 25 日逐时曲线")
     try:
-        query = Query(**vars(parser.parse_args(argv)))
+        query = Query(**vars(parser.parse_args()))
         fields = query.model_fields_set - {"market", "date", "revision", "view"}
         allowed = {"hour": {"hour", "include_unflagged", "offset", "limit"},
                    "user": {"user_code", "profile"}}.get(query.view, set())
@@ -226,11 +219,7 @@ def execute(argv=None, *, compact=False):
             raise UsageError("invalid_actuals_cutoff")
     except ValueError as exc:
         reason = str(exc) if isinstance(exc, UsageError) else "invalid_arguments"
-        return 64, dict(schema_version=1, command="monitor", status="invalid_arguments", errors=[reason])
-    return 0, inspect(query, compact=compact)
-
-
-def main():
-    code, data = execute()
-    print(json.dumps(data, ensure_ascii=False, allow_nan=False, default=str))
-    return code
+        print(json.dumps(dict(schema_version=1, command="monitor", status="invalid_arguments", errors=[reason])))
+        return 64
+    print(json.dumps(inspect(query), ensure_ascii=False, allow_nan=False, default=str))
+    return 0

@@ -69,7 +69,7 @@ class BoardRefresh(unittest.TestCase):
             for market in ("guangdong", "hainan"):
                 result = inspection.inspect(inspection.Query(market=market, date=TODAY))
                 self.assertEqual(result, {"status": "read"})
-                overview.assert_called_with(market, TODAY, None, actuals_at=None, compact=False)
+                overview.assert_called_with(market, TODAY, None, actuals_at=None)
             gd.assert_not_called()
             hn.assert_not_called()
 
@@ -263,27 +263,6 @@ class UsageMonitor(unittest.TestCase):
         self.assertIsNone(old["days"][0]["paired"])
         missing = comparison_window(self.dsn, "guangdong", TODAY + timedelta(days=3), 2)["days"][0]
         self.assertEqual((missing["status"], missing["values"]), ("no_data", [None] * 24))
-
-    def test_agent_summary_matches_all_hours_and_flags_without_reading_names_or_sorting_users(self):
-        for day, revision in ((TODAY, 1), (TODAY, 2), (YESTERDAY, 2), (TODAY + timedelta(days=1), 2)):
-            with self.subTest(day=day, revision=revision):
-                original = monitor.get_day(self.dsn, day, revision)
-                with (patch.object(inspection, "local_connection", return_value=self.dsn),
-                      patch.object(inspection.primary, "replication_status", return_value=None),
-                      patch.object(monitor, "descending_magnitude", side_effect=AssertionError)):
-                    code, compact = inspection.execute(["--market", "guangdong", "--revision", str(revision),
-                                                        "--date", str(day)], compact=True)
-                self.assertEqual(code, 0)
-                self.assertFalse({"users", "names", "user_codes"} & compact.keys())
-                self.assertEqual(len(compact["hours"]), 24)
-                for key in ("hours", "summary", "revision", "date"):
-                    self.assertEqual(compact[key], original[key])
-                users = original["users"]
-                self.assertEqual(compact["summary"]["current_complete_users"],
-                                 sum(u["current_status"] == "complete" for u in users))
-                self.assertEqual(compact["summary"]["anomaly_users"], sum(bool(u["flags"]) for u in users))
-                for flag, count in compact["summary"]["flag_counts"].items():
-                    self.assertEqual(count, sum(flag in u["flags"] for u in users))
 
     def test_cli_profile_preserves_all_cells_and_revision(self):
         for code, revision, first in (("partial", 2, None), ("zero", 2, "0"), ("zero", 1, None)):
