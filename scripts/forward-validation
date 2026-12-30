@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export PYTHONPATH="$PWD/.local/load-ml-sequence/deps:$PWD/.local/load-ml/cpu/lib/python3.12/site-packages"
+export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+exec .venv/bin/python -B -u -m src.modeling.forward_validation "$@"

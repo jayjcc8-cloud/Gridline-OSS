@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export PYTHONPATH="$PWD/.local/load-ml/cpu/lib/python3.12/site-packages"
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+if [ -e .local/market.json ]; then
+    .venv/bin/python -B -c 'from src.markets.registry import ENABLED_MARKETS; import sys
+if "hainan" not in ENABLED_MARKETS:
+    print("当前工作台未启用海南市场", file=sys.stderr)
+    sys.exit(2)' || exit $?
+fi
+exec .venv/bin/python -B -u -m src.modeling.hainan_forward "$@"

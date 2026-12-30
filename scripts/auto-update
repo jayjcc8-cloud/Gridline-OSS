@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""Manage the macOS login agent that refreshes the local workbench archives."""
+
+import argparse
+from datetime import date, datetime, timedelta
+import json
+import os
+import plistlib
+import re
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.runtime import ROOT, check_write_paths, runtime
+
+JOBS = {
+    "data-sync": ("src.update_data --scheduled", "auto-update", [{"Minute": 7}, {"Minute": 37}], "每小时 07、37 分更新"),
+    "cloud-sync": ("src.cloud_sync", "cloud-sync", [{"Minute": i} for i in range(60)], "每分钟接收云端数据"),
+    "cloud-backup": ("src.cloud_backup", "cloud-backup", [{"Minute": 20}], "每小时检查本机备份"),
+}
+
+
+def _python_issue():
+    python = ROOT / ".venv/bin/python"
+    if not python.is_file():
+        cause = "软链接目标不可用" if python.is_symlink() else "文件缺失或不是普通文件"
+    elif not os.access(python, os.X_OK):
+        cause = "没有执行权限"
+    else:
+        return None
+    return (f".venv/bin/python {cause}。请检查 Python 3.12 安装与执行权限，"
+            "如 uv 管理的解释器已丢失，先运行 uv python install 3.12，"
+            "再在项目目录执行 uv sync --python 3.12 --locked。")
+
+
+def _status(info):
+    """Only a finished, successful execution is a green result. Never echo job output."""
+    if info.returncode:
+        return 1, "未加载或无法查询"
+    fields = dict(re.findall(r"^\t(state|runs|last exit code|last terminating signal) = (.+)$",
+                             info.stdout, re.MULTILINE))
+    running = fields.get("state") == "running"
+    prefix = "已加载 · 本轮运行中 · " if running else "已加载 · "
+    code = re.match(r"-?[0-9]+\b", fields.get("last exit code", ""))
+    if fields.get("last terminating signal") not in (None, "0", "(none)"):
+        return 1, prefix + "上次执行失败（被信号终止）"
+    if code and code[0] != "0":
+        return 1, prefix + f"上次执行失败（退出码 {code[0]}）"
+    if fields.get("runs") == "0" and not running:
+        return 2, prefix + "尚未执行"
+    if code:
+        return (2 if running else 0), prefix + "上次执行成功"
+    return 2, prefix + "尚无可确认的执行结果"
+
+
+def _evidence(path):
+    """Read only small, local regular files. Never print their contents."""
+    if path.resolve() != path or not path.is_file():
+        raise ValueError
+    with path.open("rb") as stream:
+        data = stream.read(65537)
+        modified = os.fstat(stream.fileno()).st_mtime
+    if len(data) > 65536:
+        raise ValueError
+    return data.decode("utf-8"), datetime.fromtimestamp(modified).astimezone()
+
+
+def _ledger_note(progress, now):
+    """Upstream collection can fail even while the Mac receives every poll."""
+    try:
+        checked = datetime.fromisoformat(progress["checked_at"])
+        if checked > now:
+            raise ValueError
+        if progress["status"] == "failed":
+            return f"海南逐户采集失败 {checked.astimezone():%m-%d %H:%M}，请查服务器采集日志与授权"
+        if now - checked > timedelta(minutes=90):
+            return "海南逐户检查已超过 90 分钟"
+        if progress["status"] not in ("created", "updated", "unchanged"):
+            raise ValueError
+        through = date.fromisoformat(progress["through"])
+        summary = date.fromisoformat(progress["summary_through"])
+        coverage = f"海南逐户至 {through:%m-%d}"
+        if summary != through:
+            coverage += f"，汇总至 {summary:%m-%d}，日期未对齐"
+        return f"{coverage}，上游检查 {checked.astimezone():%m-%d %H:%M}"
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return "海南逐户状态待核"
+
+
+def _forecast_calendar(schedule, description):
+    """Keep the configured cutoff and an opt-in retry within the noon study window."""
+    from src.forecast import schedule as forecast
+
+    settings = forecast.load_settings(ROOT) if forecast.settings_path(ROOT).is_file() else {}
+    clocks = []
+    if settings:
+        clocks.append((settings["cutoff"], "启动预测同步"))
+    # The normal :37 retry misses the study's 12:30 deadline. The existing
+    # scheduled runner reuses submitted receipts and only fills missing samples.
+    if (not settings.get("sync_configured_only") or "hainan" in settings["portfolios"]) and (
+            ROOT / ".local/hainan-forward/settings.json").is_file():
+        clocks.append(("12:17", "复核海南午间留样"))
+    slots = list(schedule)
+    for clock, label in clocks:
+        hour, minute = map(int, clock.split(":"))
+        local = datetime.now(forecast.LOCAL).replace(hour=hour, minute=minute).astimezone()
+        slot = {"Hour": local.hour, "Minute": local.minute}
+        if {"Minute": local.minute} not in slots and slot not in slots:
+            slots.append(slot)
+            description += f"，北京时间每日 {clock} {label}"
+    return slots, description
+
+
+def _last_slot(minute, slot):
+    due = minute.replace(hour=slot.get("Hour", minute.hour), minute=slot["Minute"])
+    return due if due <= minute else due - timedelta(hours=24 if "Hour" in slot else 1)
+
+
+def _freshness(job, log, schedule, now):
+    # Allow the current launch minute to finish. Calendar intervals use the Mac's local clock.
+    minute = now.replace(second=0, microsecond=0) - timedelta(minutes=1)
+    due = max(_last_slot(minute, slot) for slot in schedule)
+    try:
+        text, checked = _evidence(log)
+        if checked > now:
+            raise ValueError
+        if re.search(r"^/bin/sh: .*\.venv/bin/python.*(?:No such file|Permission denied|cannot execute)",
+                     text, re.MULTILINE):
+            return 1, f"最近日志 {checked:%m-%d %H:%M:%S} 记录解释器启动失败"
+        if checked < due:
+            return 2, f"最近日志 {checked:%m-%d %H:%M:%S}，{due:%m-%d %H:%M} 计划时点后无新记录，执行待核"
+        if job == "data-sync":
+            # The shared update-runs journal also includes manual refreshes. This log is per agent.
+            started = re.search(r"^开始同步 ([0-9a-f]{32})$", text, re.MULTILINE)
+            if not started or f"结束同步 {started[1]} · 0 项失败" not in text.splitlines():
+                raise ValueError
+            detail = f"同步完成 {checked:%m-%d %H:%M:%S}"
+            daily = re.search(r"^海南日清 (\d{4}-\d{2}-\d{2}) · (verified|gaps|incomplete|blocked)$",
+                              text, re.MULTILINE)
+            if daily:
+                label = {"verified": "已核验", "gaps": "有缺口", "incomplete": "缺件", "blocked": "受阻"}
+                detail += f" · 海南日清 {daily[1]} {label[daily[2]]}"
+            return 0, detail
+
+        folder = ROOT / ".local/primary-db"
+        if job == "cloud-sync":
+            receipt = json.loads(_evidence(folder / "replication.json")[0])
+            if not isinstance(receipt, dict) or "received_at" not in receipt:
+                raise ValueError
+            if receipt["failed"] is True:
+                return 1, "最近接收回执标记失败"
+            received = datetime.fromisoformat(receipt["received_at"])
+            # A later manual pull cannot date the counts printed by the scheduled job.
+            if receipt["failed"] is not False or not due <= received <= checked:
+                raise ValueError
+            # src.cloud_sync prints counts even when polling finds no new batches.
+            counts = re.search(r"^\{'sync_batches': (\d+), 'sync_checks': \d+, 'weather_batches': (\d+)\}$",
+                               text, re.MULTILINE)
+            if not counts:
+                raise ValueError
+            batches = f"新增业务批次 {counts[1]}" if counts[1] != "0" else "无新增业务批次"
+            detail = f"接收完成 {received.astimezone():%m-%d %H:%M:%S}，{batches}，新增气象批次 {counts[2]}"
+            if "hainan_ledger" in receipt:
+                detail += " · " + _ledger_note(receipt["hainan_ledger"], now)
+            roster = receipt.get("hainan_roster")
+            if isinstance(roster, dict):
+                counts = roster.get("issues", {})
+                if roster.get("status") == "held":
+                    detail += " · 海南预测名单暂未更新"
+                if isinstance(counts, dict) and counts and all(type(n) is int and n > 0 for n in counts.values()):
+                    detail += f" · 海南预测名单有 {sum(counts.values())} 户待核"
+                counted = roster.get("overlap_counted_once")
+                if type(counted) is int and counted > 0:
+                    detail += f" · 海南 {counted} 户跨年合同重叠，负荷预测每户只计一次"
+            return 0, detail
+
+        # cloud_backup checks hourly and prints an identifier only after a new verified upload.
+        receipt = json.loads(_evidence(folder / "backup.json")[0])
+        captured = datetime.fromisoformat(receipt["captured_at"])
+        verified = datetime.fromisoformat(receipt["verified_at"])
+        if not re.fullmatch("[0-9a-f]{64}", receipt["identifier"]) or not captured <= verified <= checked:
+            raise ValueError
+        # The agent combines stderr and stdout. Workbook reader warnings may precede
+        # the final receipt, but an incomplete run or competing identifiers are ambiguous.
+        lines = text.strip().splitlines()
+        identifiers = [line for line in lines if re.fullmatch("[0-9a-f]{64}", line)]
+        if verified >= due and lines[-1:] == identifiers == [receipt["identifier"]]:
+            return 0, f"新备份已核验 {verified.astimezone():%m-%d %H:%M:%S}"
+        if not text and checked - timedelta(hours=6) < captured:
+            return 0, (f"检查完成 {checked:%m-%d %H:%M:%S}，已有 6 小时内备份，跳过上传"
+                       f"（核验于 {verified.astimezone():%m-%d %H:%M:%S}）")
+    except (OSError, RuntimeError, ValueError, TypeError, KeyError, OverflowError):
+        pass
+    return 2, "最近执行时间或回执未能确认"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("install", "status", "uninstall"))
+    parser.add_argument("--job", choices=JOBS, default="data-sync")
+    args = parser.parse_args()
+    action = args.action
+    command, name, schedule, description = JOBS[args.job]
+    label = f"local.{runtime.project}.{args.job}"
+    plist = Path.home() / "Library" / "LaunchAgents" / (label + ".plist")
+    domain = f"gui/{os.getuid()}"
+    service = f"{domain}/{label}"
+    log = ROOT / ".local" / (name + ".log")
+    if sys.platform != "darwin":
+        parser.exit(1, "本命令用于 macOS 登录会话。\n")
+    if action == "install":
+        issue = _python_issue()
+        if issue:
+            parser.exit(1, issue + "\n")
+        if args.job == "data-sync":
+            python = ROOT / ".venv/bin/python"
+            if Path(sys.executable) != python:
+                os.execv(python, [str(python), "-B", str(Path(__file__).resolve()), *sys.argv[1:]])
+            schedule, description = _forecast_calendar(schedule, description)
+    info = subprocess.run(["launchctl", "print", service], capture_output=True, text=True)
+    loaded = info.returncode == 0
+    if action == "status":
+        code, status = _status(info)
+        if loaded and code != 2:
+            # Use the installed calendar, even when a later settings change awaits reinstall.
+            try:
+                if args.job == "data-sync" and plist.is_file():
+                    schedule = plistlib.loads(plist.read_bytes())["StartCalendarInterval"]
+                recent, detail = _freshness(args.job, log, schedule, datetime.now().astimezone())
+            except (OSError, KeyError, TypeError, ValueError, AttributeError, plistlib.InvalidFileException):
+                recent, detail = 2, "已安装任务的时刻表无法核对，请检查登录任务配置"
+            if code == 0:
+                if recent:
+                    status = "已加载 · 上次退出码 0"
+                code = recent
+                status += " · " + detail
+            elif recent == 1:
+                status += " · " + detail
+        print(f"{label} · {status} · 日志 .local/{name}.log")
+        issue = _python_issue()
+        if issue:
+            print(issue, file=sys.stderr)
+            return 1
+        return code
+    if plist.exists() and plistlib.loads(plist.read_bytes()).get("WorkingDirectory") != str(ROOT):
+        parser.exit(1, f"同名任务属于其他工作目录，请从原工作目录管理 {plist}。\n")
+    if action == "uninstall":
+        if loaded:
+            subprocess.run(["launchctl", "bootout", service], check=True)
+        plist.unlink(missing_ok=True)
+        return 0
+    try:
+        check_write_paths(ROOT)
+        runtime.require_automation(ROOT)
+    except RuntimeError as exc:
+        parser.exit(1, f"{exc}\n")
+    if args.job != "data-sync":
+        # status must also work with the system Python when the project environment is broken.
+        try:
+            from src import primary
+        except ModuleNotFoundError as exc:
+            if exc.name != "psycopg":
+                raise
+            parser.exit(1, f"请使用项目解释器执行 .venv/bin/python scripts/auto-update install --job {args.job}。\n")
+        if not primary.local_business():
+            parser.exit(1, "请先确认本机业务主库切换完成。\n")
+    log.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    plist.parent.mkdir(parents=True, exist_ok=True)
+    env = {"GRIDLINE_BACKGROUND_SYNC": "1"}
+    if args.job == "cloud-backup":
+        env["PATH"] = "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    config = plistlib.dumps({
+        "Label": label,
+        "WorkingDirectory": str(ROOT),
+        # Keep the latest run, including startup errors, without an unbounded log.
+        "ProgramArguments": ["/bin/sh", "-c", f"exec .venv/bin/python -u -m {command} > .local/{name}.log 2>&1"],
+        "RunAtLoad": True,
+        "StartCalendarInterval": schedule,
+        "ProcessType": "Background",
+        # Also inherited by validation and forecasting subprocesses.
+        "EnvironmentVariables": env,
+    })
+    if not plist.exists() or plist.read_bytes() != config:
+        if loaded:
+            if "\n\tstate = running\n" in info.stdout:
+                parser.exit(1, "本轮同步正在运行，请在结束后重新安装更新的任务配置。\n")
+            subprocess.run(["launchctl", "bootout", service], check=True)
+            loaded = False
+        with NamedTemporaryFile(dir=plist.parent, delete=False) as staged:
+            staged.write(config)
+        Path(staged.name).replace(plist)
+    subprocess.run(["launchctl", "enable", service], check=True)
+    if not loaded:
+        subprocess.run(["launchctl", "bootstrap", domain, str(plist)], check=True)
+    print(f"已启用 {label}，登录后及{description}。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

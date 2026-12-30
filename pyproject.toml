@@ -1,0 +1,26 @@
+[project]
+name = "gridline-cli"
+description = "gridline CLI · 电力交易数据核查、负荷预测与复盘"
+version = "0.1.0"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "openpyxl>=3.1.5,<4",
+    "psycopg[binary]>=3.2,<4",
+    "pydantic>=2,<3",
+    "pillow>=11,<14",
+    "tzdata>=2025.2",
+    "xlrd>=2.0.2,<3",
+]
+
+[project.scripts]
+gridline = "src.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "src"
+module-root = ""

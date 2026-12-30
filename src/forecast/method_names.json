@@ -1,0 +1,9 @@
+{
+  "portfolio_similar_days_v3": "全天相似日等权",
+  "reference_pool_v1": "相似日分时加权",
+  "manual_reference_days_v1": "人工选日逐时均值",
+  "province_weather_analog_v1": "广东全省气象相似日",
+  "weekday_replay_v1": "同星期均值",
+  "selected_days_mean_v1": "指定参考日均值",
+  "weekday_period_mean_v1": "分日同星期均值"
+}
