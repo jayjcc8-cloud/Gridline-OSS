@@ -38,7 +38,7 @@ class WindowsPackage(TestCase):
         stage = home / "package"
         models = stage / "src/modeling"
         models.mkdir(parents=True)
-        for module in ("hainan_focus", "hainan_watch", "hainan_run_hours"):
+        for module in ("hainan_focus", "hainan_watch", "hainan_run_hours", "hainan_forward_reports"):
             shutil.copyfile(runtime.ROOT / f"src/modeling/{module}.py", models / f"{module}.py")
         dist = home / "dist"
         dist.mkdir()
@@ -49,10 +49,22 @@ class WindowsPackage(TestCase):
         tree = ast.parse((models / "hainan_focus.py").read_text(encoding="utf-8"))
         roles = next(ast.literal_eval(node.value) for node in tree.body
                      if isinstance(node, ast.Assign) and node.targets[0].id == "NAMES")
+        self.assertIn("FOCUS_07", (models / "hainan_forward_reports.py").read_text(encoding="utf-8"))
         self.assertEqual(roles, tuple(f"FOCUS_{i:02d}" for i in range(1, len(NAMES)+1)))
         for source in models.glob("*.py"):
             text = source.read_text(encoding="utf-8")
             self.assertFalse(any(name in text for name in NAMES))
+
+
+    def test_public_installer_rejects_unknown_roles(self):
+        from deploy.windows.build import prepare_team_files
+        home = Path(self.enterContext(TemporaryDirectory())).resolve()
+        dist = home / "dist"
+        dist.mkdir()
+        (dist / "index.html").touch()
+        with patch("src.modeling.hainan_focus.NAMES", ("unreviewed",)):
+            with self.assertRaisesRegex(ValueError, "Only example roles"):
+                prepare_team_files(home / "package", dist)
 
 
 class WindowsInstall(TestCase):

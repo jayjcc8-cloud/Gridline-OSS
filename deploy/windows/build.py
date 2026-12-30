@@ -21,14 +21,17 @@ def prepare_team_files(stage, dist):
     if not (dist / "index.html").is_file():
         raise RuntimeError("Build web/dist from this checkout before packaging")
     shutil.copytree(dist, stage / "web/dist")
+    if NAMES != tuple("样本户" + key for key in "ABCDEFGHI"):
+        raise ValueError("Only example roles may enter a public package")
     aliases = {name: f"FOCUS_{index:02d}" for index, name in enumerate(NAMES, 1)}
-    for module in ("hainan_focus", "hainan_watch", "hainan_run_hours"):
-        path = stage / "src/modeling" / (module + ".py")
-        source = path.read_text(encoding="utf-8")
+    # Model keys also appear in report labels and explanations.
+    for path in (stage / "src/modeling").rglob("*.py"):
+        original = source = path.read_text(encoding="utf-8")
         for name, alias in aliases.items():
-            source = source.replace(f'"{name}"', f'"{alias}"')
-        compile(source, path.name, "exec")
-        path.write_text(source, encoding="utf-8")
+            source = source.replace(name, alias)
+        if source != original:
+            compile(source, path.name, "exec")
+            path.write_text(source, encoding="utf-8")
     for path in stage.rglob("*"):
         if path.is_file():
             raw = path.read_bytes()
