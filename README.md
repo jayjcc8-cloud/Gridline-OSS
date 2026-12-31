@@ -9,7 +9,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-78e6c0?style=flat-square&labelColor=071713" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.12-5b8f80?style=flat-square&labelColor=071713&logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/platform-Windows%20x64%20%7C%20source-5b8f80?style=flat-square&labelColor=071713" alt="Windows x64 and source">
-  <a href="https://github.com/jayjcc8-cloud/Gridline-OSS/actions"><img src="https://img.shields.io/github/actions/workflow/status/jayjcc8-cloud/Gridline-OSS/workbench-ci.yml?branch=main&style=flat-square&label=CI&labelColor=071713" alt="CI status"></a>
 </p>
 
 <p align="center">
@@ -108,4 +107,4 @@ uv run --no-sync python -B -m unittest tests.test_distribution_privacy
 uv run --no-sync python -B -m unittest discover -s tests
 ```
 
-[研究算法](research/README.md) · [CI](https://github.com/jayjcc8-cloud/Gridline-OSS/actions) · [MIT](LICENSE)
+[研究算法](research/README.md) · [验证记录](https://github.com/jayjcc8-cloud/Gridline-OSS/actions) · [MIT](LICENSE)
