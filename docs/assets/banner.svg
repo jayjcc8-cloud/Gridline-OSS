@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-labelledby="title desc">
+  <title id="title">Gridline — 把预测、实绩与版本，放在同一条线上</title>
+  <desc id="desc">本地优先的电力市场数据核查、负荷预测与逐时复盘工具。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071713"/>
+      <stop offset="0.58" stop-color="#0A1E19"/>
+      <stop offset="1" stop-color="#0D2A23"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.86" cy="0.28" r="0.58">
+      <stop offset="0" stop-color="#0C8B6D" stop-opacity=".34"/>
+      <stop offset="0.55" stop-color="#0C8B6D" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#0C8B6D" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#184037" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#78E6C0" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#78E6C0" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="round">
+      <rect width="1280" height="480" rx="28"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#round)">
+    <rect width="1280" height="480" fill="url(#bg)"/>
+    <rect width="1280" height="480" fill="url(#grid)" opacity=".46"/>
+    <rect width="1280" height="480" fill="url(#glow)"/>
+
+    <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+      <g transform="translate(60 46)">
+        <path d="M11 2h14L13 14h8L5 27l5-11H2Z" transform="scale(1.25)" fill="#78E6C0"/>
+        <text x="49" y="27" fill="#F4F8F6" font-size="22" font-weight="700" letter-spacing="3">GRIDLINE</text>
+      </g>
+      <rect x="1010" y="44" width="210" height="36" rx="18" fill="#0D2922" stroke="#2C594C"/>
+      <circle cx="1034" cy="62" r="4" fill="#78E6C0"/>
+      <text x="1048" y="67" fill="#C8DBD5" font-size="15" font-weight="500">本地优先 · 开放源码</text>
+
+      <text x="60" y="199" fill="#F4F8F6" font-size="56" font-weight="700" letter-spacing="-1.6">把预测、实绩与版本，</text>
+      <text x="60" y="265" fill="#F4F8F6" font-size="56" font-weight="700" letter-spacing="-1.6">放在<tspan fill="#78E6C0">同一条线上</tspan>。</text>
+      <text x="60" y="322" fill="#B3C8C1" font-size="20">面向电力市场的到件核查、负荷预测与逐时复盘。</text>
+      <text x="60" y="354" fill="#8FA9A1" font-size="20">数据留在本机，每个结论都能回到原始输入与时间。</text>
+
+      <g font-size="15" font-weight="600">
+        <rect x="60" y="390" width="110" height="38" rx="19" fill="#0C2922" stroke="#2B564A"/>
+        <circle cx="81" cy="409" r="4" fill="#78E6C0"/>
+        <text x="94" y="414" fill="#D9E8E3">可追溯</text>
+        <rect x="182" y="390" width="150" height="38" rx="19" fill="#0C2922" stroke="#2B564A"/>
+        <circle cx="203" cy="409" r="4" fill="#78E6C0"/>
+        <text x="216" y="414" fill="#D9E8E3">CLI + Desktop</text>
+        <rect x="344" y="390" width="144" height="38" rx="19" fill="#0C2922" stroke="#2B564A"/>
+        <circle cx="365" cy="409" r="4" fill="#E08B52"/>
+        <text x="378" y="414" fill="#D9E8E3">Agent-ready</text>
+      </g>
+    </g>
+
+    <g>
+      <rect x="714" y="70" width="506" height="340" rx="20" fill="#0B221D" stroke="#275147"/>
+      <text x="746" y="110" fill="#E8F4F0" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="650">24H 复核</text>
+      <rect x="1074" y="89" width="112" height="28" rx="14" fill="#12352C" stroke="#2C5A4D"/>
+      <circle cx="1092" cy="103" r="3.5" fill="#78E6C0"/>
+      <text x="1104" y="108" fill="#BBD4CC" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5">版本已锁定</text>
+
+      <g stroke="#21443A" stroke-width="1">
+        <path d="M746 154H1188"/>
+        <path d="M746 198H1188"/>
+        <path d="M746 242H1188"/>
+        <path d="M746 286H1188"/>
+        <path d="M746 330H1188"/>
+      </g>
+
+      <g fill="#E08B52" opacity=".84">
+        <rect x="753" y="288" width="9" height="42" rx="2"/>
+        <rect x="771" y="295" width="9" height="35" rx="2"/>
+        <rect x="789" y="299.2" width="9" height="30.8" rx="2"/>
+        <rect x="807" y="300.6" width="9" height="29.4" rx="2"/>
+        <rect x="825" y="297.8" width="9" height="32.2" rx="2"/>
+        <rect x="843" y="288" width="9" height="42" rx="2"/>
+        <rect x="861" y="269.8" width="9" height="60.2" rx="2"/>
+        <rect x="879" y="244.6" width="9" height="85.4" rx="2"/>
+        <rect x="897" y="218" width="9" height="112" rx="2"/>
+        <rect x="915" y="202.6" width="9" height="127.4" rx="2"/>
+        <rect x="933" y="197" width="9" height="133" rx="2"/>
+        <rect x="951" y="206.8" width="9" height="123.2" rx="2"/>
+        <rect x="969" y="232" width="9" height="98" rx="2"/>
+        <rect x="987" y="240.4" width="9" height="89.6" rx="2"/>
+        <rect x="1005" y="233.4" width="9" height="96.6" rx="2"/>
+        <rect x="1023" y="223.6" width="9" height="106.4" rx="2"/>
+        <rect x="1041" y="211" width="9" height="119" rx="2"/>
+        <rect x="1059" y="197" width="9" height="133" rx="2"/>
+        <rect x="1077" y="190" width="9" height="140" rx="2"/>
+        <rect x="1095" y="194.2" width="9" height="135.8" rx="2"/>
+        <rect x="1113" y="213.8" width="9" height="116.2" rx="2"/>
+        <rect x="1131" y="237.6" width="9" height="92.4" rx="2"/>
+        <rect x="1149" y="262.8" width="9" height="67.2" rx="2"/>
+        <rect x="1167" y="282.4" width="9" height="47.6" rx="2"/>
+      </g>
+
+      <path d="M757.5 290.8 L775.5 293.6 L793.5 297.8 L811.5 302 L829.5 299.2 L847.5 290.8 L865.5 275.4 L883.5 251.6 L901.5 225 L919.5 209.6 L937.5 204 L955.5 212.4 L973.5 237.6 L991.5 247.4 L1009.5 239 L1027.5 229.2 L1045.5 218 L1063.5 205.4 L1081.5 198.4 L1099.5 202.6 L1117.5 219.4 L1135.5 241.8 L1153.5 265.6 L1171.5 283.8 L1171.5 330 L757.5 330 Z" fill="url(#area)"/>
+      <path d="M757.5 290.8 L775.5 293.6 L793.5 297.8 L811.5 302 L829.5 299.2 L847.5 290.8 L865.5 275.4 L883.5 251.6 L901.5 225 L919.5 209.6 L937.5 204 L955.5 212.4 L973.5 237.6 L991.5 247.4 L1009.5 239 L1027.5 229.2 L1045.5 218 L1063.5 205.4 L1081.5 198.4 L1099.5 202.6 L1117.5 219.4 L1135.5 241.8 L1153.5 265.6 L1171.5 283.8" fill="none" stroke="#78E6C0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1081.5 154V330" stroke="#78E6C0" stroke-width="1.2" stroke-dasharray="4 5" opacity=".75"/>
+      <circle cx="1081.5" cy="198.4" r="6" fill="#0B221D" stroke="#78E6C0" stroke-width="3"/>
+
+      <g fill="#78978D" font-family="Inter,'Helvetica Neue',Arial,sans-serif" font-size="11.5">
+        <text x="746" y="352">00</text>
+        <text x="853" y="352">06</text>
+        <text x="961" y="352">12</text>
+        <text x="1069" y="352">18</text>
+        <text x="1168" y="352">23</text>
+      </g>
+      <g font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5">
+        <line x1="746" y1="381" x2="768" y2="381" stroke="#78E6C0" stroke-width="3" stroke-linecap="round"/>
+        <text x="776" y="385" fill="#9FBAB1">预测</text>
+        <rect x="829" y="375" width="12" height="10" rx="2" fill="#E08B52"/>
+        <text x="849" y="385" fill="#9FBAB1">实绩</text>
+        <text x="1188" y="385" text-anchor="end" fill="#66867C">同一快照 · 同一口径</text>
+      </g>
+    </g>
+  </g>
+</svg>

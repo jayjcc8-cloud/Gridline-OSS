@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="310" viewBox="0 0 1200 310" role="img" aria-labelledby="title desc">
+  <title id="title">从原件到定稿的可回看工作流</title>
+  <desc id="desc">到件核对、负荷预测、版本留样、逐时复盘四个步骤。</desc>
+  <defs>
+    <linearGradient id="wf-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1E19"/>
+      <stop offset="1" stop-color="#0D2821"/>
+    </linearGradient>
+    <clipPath id="wf-round">
+      <rect width="1200" height="310" rx="24"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#wf-round)" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+    <rect width="1200" height="310" fill="url(#wf-bg)"/>
+    <g stroke="#173B32" stroke-width="1" opacity=".52">
+      <path d="M0 38H1200M0 86H1200M0 134H1200M0 182H1200M0 230H1200M0 278H1200"/>
+      <path d="M48 0V310M288 0V310M528 0V310M768 0V310M1008 0V310"/>
+    </g>
+
+    <text x="44" y="39" fill="#6F9187" font-size="13" font-weight="650" letter-spacing="1.8">WORKFLOW</text>
+    <text x="44" y="73" fill="#F4F8F6" font-size="25" font-weight="700">从原件到定稿，每一步都有明确状态</text>
+
+    <g font-size="15">
+      <rect x="44" y="98" width="260" height="144" rx="14" fill="#0D2821" stroke="#285147"/>
+      <rect x="316" y="98" width="260" height="144" rx="14" fill="#0D2821" stroke="#285147"/>
+      <rect x="588" y="98" width="260" height="144" rx="14" fill="#0D2821" stroke="#285147"/>
+      <rect x="860" y="98" width="260" height="144" rx="14" fill="#0D2821" stroke="#3A6B5D"/>
+
+      <g fill="#78E6C0" font-family="Inter,'Helvetica Neue',Arial,sans-serif" font-size="12.5" font-weight="700" letter-spacing="1.5">
+        <text x="64" y="129">01 / INTAKE</text>
+        <text x="336" y="129">02 / FORECAST</text>
+        <text x="608" y="129">03 / VERSION</text>
+        <text x="880" y="129">04 / REVIEW</text>
+      </g>
+      <g fill="#F4F8F6" font-size="22" font-weight="650">
+        <text x="64" y="166">到件核对</text>
+        <text x="336" y="166">负荷预测</text>
+        <text x="608" y="166">版本留样</text>
+        <text x="880" y="166">逐时复盘</text>
+      </g>
+      <g fill="#9EBAB2" font-size="14.5">
+        <text x="64" y="198">原件 · 批次 · 修订</text>
+        <text x="336" y="198">日前 · 七日 · 参考日</text>
+        <text x="608" y="198">候选 · 调整 · 采用</text>
+        <text x="880" y="198">24 段 · 偏差 · 日报</text>
+      </g>
+      <g fill="#D3E4DE" font-size="15" font-weight="600">
+        <text x="64" y="224">缺值与零电量分开</text>
+        <text x="336" y="224">锁定资料截止</text>
+        <text x="608" y="224">试算不冒充实绩</text>
+        <text x="880" y="224">确认之后才算定稿</text>
+      </g>
+    </g>
+
+    <g fill="none" stroke="#78E6C0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".8">
+      <path d="M306 170h6m-3-3 3 3-3 3"/>
+      <path d="M578 170h6m-3-3 3 3-3 3"/>
+      <path d="M850 170h6m-3-3 3 3-3 3"/>
+    </g>
+
+    <path d="M44 273H1156" stroke="#21463C" stroke-width="1"/>
+    <circle cx="51" cy="294" r="4" fill="#E08B52"/>
+    <text x="66" y="299" fill="#9EBAB2" font-size="14">同一条规则：数字能回到输入、版本与时间；缺值不当零，历史回放不证明已申报。</text>
+  </g>
+</svg>
